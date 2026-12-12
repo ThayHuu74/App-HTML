@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Siêu Ứng Dụng Chấm Thi AI - Nguyễn Tấn Hữu</title>
+  <style>
+    /* --- BỐ CỤC VÀ MÀU SẮC CHUNG --- */
+    body { 
+      font-family: system-ui, Segoe UI, Arial, sans-serif; 
+      margin: 0; padding: 16px; line-height: 1.4; 
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); 
+      color: #0d47a1; 
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 26px; margin: 0 0 5px; color: #d32f2f; text-align: center; text-transform: uppercase; font-weight: 900;}
+    .author { text-align: center; color: #1565c0; font-weight: bold; margin-bottom: 20px; font-size: 16px; }
+    
+    /* --- HỆ THỐNG TABS --- */
+    .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+    .tab-btn {
+      background-color: #bbdefb; color: #0d47a1;
+      border: 2px solid #90caf9; border-radius: 8px 8px 0 0;
+      padding: 12px 24px; font-size: 16px; font-weight: bold;
+      cursor: pointer; transition: all 0.3s;
+      border-bottom: none;
+    }
+    .tab-btn:hover { background-color: #90caf9; }
+    .tab-btn.active {
+      background-color: #d32f2f; 
+      color: white; border-color: #d32f2f;
+      box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+    }
+    .tab-content {
+      display: none; background: white; padding: 20px;
+      border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      border-top: 4px solid #d32f2f; animation: fadeIn 0.4s;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* --- GIAO DIỆN CHUNG --- */
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
+    .card { border: 1px solid #90caf9; border-radius: 10px; padding: 12px; flex: 1; min-width: 280px; background: #f8fbff; }
+    .title { font-weight: 800; margin-bottom: 8px; color: #0d47a1; text-transform: uppercase; border-bottom: 2px dashed #90caf9; padding-bottom: 5px;}
+    .hint { color: #546e7a; font-size: 13px; font-style: italic; }
+    
+    /* Input, Select & Nút bấm */
+    input[type="text"], select {
+      padding: 10px; border: 2px solid #90caf9; border-radius: 8px; 
+      width: 100%; box-sizing: border-box; background: white; font-size: 15px;
+      color: #0d47a1; font-weight: 600;
+    }
+    input:focus, select:focus { outline: none; border-color: #d32f2f; box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.2); }
+    .btn { padding: 12px 16px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 800; transition: all 0.2s; font-size: 14px; text-align: center; display: inline-block; box-sizing: border-box;}
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .btn-primary { background: #1976d2; color: white; }
+    .btn-danger { background: #d32f2f; color: white; } 
+    .btn-warning { background: #fbc02d; color: #000; } 
+    .btn-ghost { background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; }
+    .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    input[type="file"] { display: none; }
+
+    /* --- STYLE CHẤM ĐIỂM AI --- */
+    .imgbox { border: 2px dashed #90caf9; border-radius: 10px; height: 260px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: white; position: relative; }
+    .imgbox img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .action-row { display: flex; gap: 8px; margin-top: 10px; }
+    .mono { font-family: ui-monospace, Consolas, monospace; white-space: pre-wrap; background: #0b1020; color: #ffd700; padding: 15px; border-radius: 10px; min-height: 100px; font-size: 14px;}
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #90caf9; padding: 8px; text-align: center; font-size: 14px; }
+    th { background: #1976d2; color: white; font-weight: bold; }
+    .progress { height: 12px; background: #e0e0e0; border-radius: 99px; overflow: hidden; margin-top: 8px;}
+    .bar { height: 100%; width: 0%; background: #d32f2f; transition: width 0.3s; }
+    .status-box { background: #e3f2fd; padding: 10px; border-radius: 6px; margin-top: 8px; font-size: 14px; font-weight: bold; text-align: center;}
+    .status-box.success { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9;}
+    .status-box.error { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2;}
+    .chip { padding: 8px 16px; border-radius: 999px; font-weight: 900; color: #0d47a1; background: #ffeb3b; display: inline-block;} 
+
+    /* --- STYLE XUẤT WORD --- */
+    #export-zone { font-family: "Times New Roman", Times, serif; color: black; background: white; padding: 20px; border: 1px solid #ccc; border-radius: 8px; overflow-x: auto;}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>HỆ THỐNG TRẮC NGHIỆM AI TỔNG HỢP</h1>
+  <div class="author">Tác giả & Phát triển: Nguyễn Tấn Hữu</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab(event, 'tab-tao-phieu')">📝 1. TẠO PHIẾU IN (WORD)</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-cham-diem')">🤖 2. CHẤM ĐIỂM AI (THANG 10)</button>
+  </div>
+
+  <div id="tab-tao-phieu" class="tab-content" style="display: block;">
+    <div class="row">
+      <div class="card" style="flex: 1;">
+        <label class="title">Tên môn học:</label>
+        <input type="text" id="subjectInput" value="Giáo dục Thể chất 8" placeholder="VD: Toán học 8...">
+      </div>
+      <div class="card" style="flex: 1;">
+        <label class="title">Số lượng câu (Thang điểm 10):</label>
+        <select id="countInput">
+          <option value="10">Đề 10 Câu (1 điểm/câu)</option>
+          <option value="20" selected>Đề 20 Câu (0.5 điểm/câu)</option>
+        </select>
+      </div>
+      <div style="flex: 1; display: flex; align-items: flex-end;">
+        <button class="btn btn-danger" style="width: 100%; font-size: 16px;" onclick="exportWord()">📥 TẢI FILE WORD (.DOC)</button>
+      </div>
+    </div>
+
+    <div class="card" style="background: white;">
+      <div class="title" style="color: #d32f2f;">👀 XEM TRƯỚC GIAO DIỆN PHIẾU ĐÁP ÁN:</div>
+      <div class="hint" style="margin-bottom: 10px;">Cấu trúc đã được khóa để đồng bộ hoàn hảo với AI nhận diện.</div>
+      <div id="export-zone"></div>
+    </div>
+  </div>
+
+  <div id="tab-cham-diem" class="tab-content">
+    <div class="card" style="margin-bottom:15px; border-color: #d32f2f;">
+      <div class="row" style="align-items:flex-end; margin-bottom: 0;">
+        <div style="flex:2;">
+          <div class="hint" style="color: #d32f2f; font-weight: bold;">Họ tên Học sinh</div>
+          <input id="ten" type="text" placeholder="VD: Nguyễn Văn A" />
+        </div>
+        <div style="flex:1;">
+          <div class="hint" style="color: #d32f2f; font-weight: bold;">Lớp</div>
+          <input id="lop" type="text" placeholder="VD: 8A1" />
+        </div>
+        <div style="flex:1; text-align: right;">
+          <div id="scoreChip" class="chip" style="display:none; font-size: 18px;">Điểm: 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="title">📌 ĐÁP ÁN GIÁO VIÊN (Cố định)</div>
+        <div class="imgbox" id="gvPreview"><div style="text-align:center; color:#90caf9;"><div>📷</div><div>Chưa có đáp án</div></div></div>
+        <div class="action-row">
+          <label class="btn btn-warning" style="flex:1;">📸 CHỤP ĐÁP ÁN <input id="gvCamera" type="file" accept="image/*" capture="environment" /></label>
+          <label class="btn btn-ghost" style="flex:1;">📂 TẢI ẢNH LÊN <input id="gvFile" type="file" accept="image/*" /></label>
+        </div>
+      </div>
+
+      <div class="card" style="border-color: #1976d2;">
+        <div class="title" style="color: #1976d2;">📄 BÀI HỌC SINH (Chụp liên tục)</div>
+        <div class="imgbox" id="hsPreview" style="border-color: #1976d2;"><div style="text-align:center; color:#90caf9;"><div>📷</div><div>Chưa có bài làm</div></div></div>
+        <div class="action-row">
+          <label class="btn btn-primary" style="flex:1;">📸 CHỤP BÀI MỚI <input id="hsCamera" type="file" accept="image/*" capture="environment" /></label>
+          <label class="btn btn-ghost" style="flex:1;">📂 TẢI ẢNH LÊN <input id="hsFile" type="file" accept="image/*" /></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:15px; background: white;">
+      <div class="row" style="gap:10px; margin-bottom: 0;">
+        <button id="btnCham" class="btn btn-danger" style="flex:2; font-size: 18px;">🚀 AI BẮT ĐẦU CHẤM</button>
+        <button id="btnXuat" class="btn btn-primary" style="flex:1;" disabled>📥 XUẤT ĐIỂM (EXCEL)</button>
+        <button id="btnClear" class="btn btn-warning" style="flex:1;">🧹 CHỤP EM TIẾP THEO</button>
+      </div>
+      <div style="margin-top:15px;">
+        <div class="status-box" id="busy">Sẵn sàng! Lõi AI đã tự động quy đổi về Thang điểm 10.</div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:15px;">
+      <div class="card" style="flex: 1;">
+        <div class="title">⚙️ LOG PHÂN TÍCH AI</div>
+        <div id="ketqua" class="mono">Hệ thống đang chờ lệnh...</div>
+      </div>
+      <div class="card" style="flex: 2; overflow-x: auto;">
+        <div class="title">📊 BẢNG VÀO ĐIỂM (THANG 10)</div>
+        <table>
+          <thead><tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Ghi chú lỗi</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<script>
+  // ==========================================
+  // HỆ THỐNG TAB ĐIỀU HƯỚNG
+  // ==========================================
+  function openTab(evt, tabName) {
+    let i, tabcontent, tablinks;
+    tabcontent = document.getElementsByClassName("tab-content");
+    for (i = 0; i < tabcontent.length; i++) { tabcontent[i].style.display = "none"; }
+    tablinks = document.getElementsByClassName("tab-btn");
+    for (i = 0; i < tablinks.length; i++) { tablinks[i].className = tablinks[i].className.replace(" active", ""); }
+    document.getElementById(tabName).style.display = "block";
+    evt.currentTarget.className += " active";
+  }
+
+  // ==========================================
+  // LOGIC TAB 1: TẠO PHIẾU IN (WORD)
+  // ==========================================
+  const subjectInput = document.getElementById('subjectInput');
+  const countInput = document.getElementById('countInput');
+  const exportZone = document.getElementById('export-zone');
+
+  function generateForm() {
+    const subject = subjectInput.value.trim() || '.......................';
+    const count = parseInt(countInput.value) || 20;
+
+    let html = `
+      <div style="text-align: center; font-family: 'Times New Roman', serif;">
+        <div style="font-size: 14pt; font-weight: bold; color: #0d47a1;">TRƯỜNG THCS THÁP MƯỜI</div>
+        <div style="font-size: 18pt; font-weight: bold; color: #d32f2f; margin-top: 10px;">PHIẾU TRẢ LỜI TRẮC NGHIỆM (${count} CÂU)</div>
+        <div style="font-size: 14pt; font-weight: bold; color: #0d47a1; margin-top: 5px;">MÔN HỌC: ${subject}</div>
+        <div style="font-size: 12pt; font-style: italic; color: #2e7d32; margin-top: 5px;">(Học sinh viết rõ một chữ cái A, B, C hoặc D in hoa vào phần nét đứt)</div>
+      </div>
+      <table style="width: 100%; margin-top: 20px; font-family: 'Times New Roman', serif; font-size: 14pt;">
+        <tr>
+          <td style="width: 70%; padding-bottom: 20px;">Họ và tên học sinh: .....................................................................</td>
+          <td style="width: 30%; padding-bottom: 20px;">Lớp: ...........................</td>
+        </tr>
+      </table>
+      <table style="width: 100%; font-family: 'Times New Roman', serif; font-size: 14pt; font-weight: bold; margin-top: 10px; border-collapse: separate; border-spacing: 0 15px;">
+    `;
+    for (let i = 1; i <= count; i += 2) {
+      html += `<tr>`;
+      html += `<td style="width: 50%;">Câu ${i}: <span style="display: inline-block; width: 60px; border-bottom: 2px dashed #d32f2f; margin-left: 5px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td>`;
+      if (i + 1 <= count) {
+        html += `<td style="width: 50%;">Câu ${i + 1}: <span style="display: inline-block; width: 60px; border-bottom: 2px dashed #d32f2f; margin-left: 5px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td>`;
+      } else { html += `<td style="width: 50%;"></td>`; }
+      html += `</tr>`;
+    }
+    html += `</table>`;
+    exportZone.innerHTML = html;
+  }
+
+  subjectInput.addEventListener('input', generateForm);
+  countInput.addEventListener('change', generateForm);
+  generateForm(); 
+
+  function exportWord() {
+    const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Phieu_Trac_Nghiem</title></head><body>";
+    const footer = "</body></html>";
+    const html = header + exportZone.innerHTML + footer;
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const subjectName = subjectInput.value.trim().replace(/\s+/g, '_') || 'Mon_Hoc';
+    link.href = url; link.download = `Phieu_Trac_Nghiem_${subjectName}_${countInput.value}Cau.doc`;
+    document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
+  }
+
+  // ==========================================
+  // LOGIC TAB 2: CHẤM ĐIỂM AI (THANG 10)
+  // ==========================================
+  const hsInputs = [document.getElementById('hsCamera'), document.getElementById('hsFile')];
+  const gvInputs = [document.getElementById('gvCamera'), document.getElementById('gvFile')];
+  const hsPreview = document.getElementById('hsPreview');
+  const gvPreview = document.getElementById('gvPreview');
+  const btnCham = document.getElementById('btnCham');
+  const btnXuat = document.getElementById('btnXuat');
+  const btnClear = document.getElementById('btnClear');
+  const ketqua = document.getElementById('ketqua');
+  const busy = document.getElementById('busy');
+  const bar = document.getElementById('bar');
+  const tenEl = document.getElementById('ten');
+  const lopEl = document.getElementById('lop');
+  const tbody = document.getElementById('tbody');
+  const scoreChip = document.getElementById('scoreChip');
+
+  let imgHS = null; let imgGV = null;
+  let globalWorker = null; let imageUrls = []; let stt = 0; const rows = [];
+
+  function resizeImage(file, maxWidth = 1600) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+          let width = img.width; let height = img.height;
+          if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
+          canvas.width = width; canvas.height = height;
+          ctx.filter = 'contrast(1.3) grayscale(1)'; 
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(blob => resolve({ blob: blob }), 'image/png');
+        };
+        img.onerror = () => reject(new Error('Lỗi tải ảnh'));
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function setProgress(p) { bar.style.width = `${Math.max(0, Math.min(100, p))}%`; }
+  function showImage(file, container) {
+    container.innerHTML = '';
+    const url = URL.createObjectURL(file); imageUrls.push(url);
+    const img = document.createElement('img'); img.src = url;
+    container.appendChild(img);
+  }
+
+  hsInputs.forEach(i => i.addEventListener('change', e => { const f = e.target.files?.[0]; if(f){ imgHS=f; showImage(f, hsPreview); } }));
+  gvInputs.forEach(i => i.addEventListener('change', e => { const f = e.target.files?.[0]; if(f){ imgGV=f; showImage(f, gvPreview); } }));
+
+  function parseAnswers(text) {
+    const t = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+    const reg = /C[A-Z0-9\s]*U\s*([0-9I]+)\s*[:;\-\.\s]+\s*([ABCD08])/g;
+    const map = new Map(); let m;
+    while ((m = reg.exec(t)) !== null) {
+      let nStr = m[1].replace(/I/g, '1'); const n = parseInt(nStr, 10);
+      let a = m[2]; if (a === '0') a = 'D'; if (a === '8') a = 'B'; 
+      map.set(n, a);
+    }
+    return map;
+  }
+
+  function grade(keyMap, hsMap) {
+    const keys = Array.from(keyMap.keys()).sort((a, b) => a - b);
+    let correctCount = 0; const missing = [];
+    for (const c of keys) {
+      if (!hsMap.has(c)) missing.push(c);
+      else if (hsMap.get(c) === keyMap.get(c)) correctCount += 1;
+    }
+    
+    // THUẬT TOÁN QUY ĐỔI THANG ĐIỂM 10
+    const total = keys.length;
+    let score10 = total > 0 ? (correctCount / total) * 10 : 0;
+    
+    // Làm tròn 1 chữ số thập phân (VD: 8.5)
+    score10 = Math.round(score10 * 10) / 10;
+    
+    return { score10, rawScore: correctCount, total, missing };
+  }
+
+  async function getWorker() {
+    if (!globalWorker) {
+      busy.textContent = '🔄 Đang khởi động lõi AI (chỉ lần đầu)...'; busy.className = 'status-box'; setProgress(5);
+      globalWorker = await Tesseract.createWorker("vie", 1, {
+        logger: m => { if (m && typeof m.progress === 'number') setProgress(Math.round(m.progress * 100)); }
+      });
+      await globalWorker.setParameters({ tessedit_char_whitelist: 'CâuCAUcau0123456789:.- ABCDabcd' });
+      busy.textContent = '✅ AI đã sẵn sàng chiến đấu!'; busy.className = 'status-box success'; setProgress(100);
+    }
+    return globalWorker;
+  }
+
+  function renderTable() {
+    tbody.innerHTML = '';
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.stt}</td><td style="text-align:left; font-weight:bold;">${r.ten}</td><td>${r.lop}</td><td style="color:#d32f2f; font-weight:bold; font-size:16px;">${r.diem}</td><td style="text-align:left; color:#f57c00;">${r.ghichu}</td>`;
+      tbody.appendChild(tr);
+    }
+    btnXuat.disabled = rows.length === 0;
+  }
+
+  btnCham.addEventListener('click', async () => {
+    const ten = tenEl.value.trim(); const lop = lopEl.value.trim();
+    if (!imgGV || !imgHS) { alert('⚠️ Khoan đã thầy ơi! Thầy cần chụp đủ "Đáp án" và "Bài HS" mới chấm được.'); return; }
+    if (!ten || !lop) { alert('⚠️ Vui lòng nhập Họ tên và Lớp của học sinh để vào bảng điểm.'); return; }
+
+    btnCham.disabled = true; scoreChip.style.display = 'none';
+    ketqua.textContent = '⏳ Phân tích nét chữ...'; ketqua.style.color = '#ffd700';
+    busy.textContent = '🔄 Đang trích xuất dữ liệu...'; busy.className = 'status-box'; setProgress(0);
+
+    try {
+      const [resizedGV, resizedHS] = await Promise.all([ resizeImage(imgGV), resizeImage(imgHS) ]);
+      const worker = await getWorker();
+
+      busy.textContent = '🤖 Đang đọc Đáp án của Thầy...'; setProgress(20);
+      const resGV = await worker.recognize(resizedGV.blob);
+      const textGV = resGV.data.text || '';
+
+      busy.textContent = '🤖 Đang chấm bài viết tay HS...'; setProgress(60);
+      const resHS = await worker.recognize(resizedHS.blob);
+      const textHS = resHS.data.text || '';
+
+      setProgress(90); busy.textContent = '📊 Đang quy đổi thang điểm 10...';
+      const key = parseAnswers(textGV); const hs = parseAnswers(textHS);
+
+      if (key.size === 0) {
+        ketqua.textContent = '❌ LỖI ĐÁP ÁN\nKhông nhận diện được khung mẫu. Thầy vui lòng chụp rõ nét hơn nhé!';
+        ketqua.style.color = '#ff6b6b'; busy.textContent = '❌ Lỗi nhận diện'; busy.className = 'status-box error';
+        setProgress(100); btnCham.disabled = false; return;
+      }
+
+      const { score10, rawScore, total, missing } = grade(key, hs);
+      const note = missing.length ? 'Bỏ/Sai form câu: ' + missing.join(', ') : '';
+
+      let resultText = `✅ HOÀN TẤT!\nĐiểm hệ 10: ${score10} điểm\n(Đúng ${rawScore}/${total} câu)\n--------------------\n`;
+      if (note) resultText += `⚠️ Lỗi: ${note}\n`;
+      resultText += `[Raw Data HS]:\n${textHS.slice(0,100)}...`; 
+
+      ketqua.textContent = resultText; ketqua.style.color = score10 >= 5 ? '#51cf66' : '#ff922b';
+      
+      scoreChip.style.display = 'inline-block'; scoreChip.textContent = `Điểm: ${score10}`;
+      stt += 1; rows.push({ stt, ten, lop, diem: score10, ghichu: note }); renderTable();
+
+      busy.textContent = '✅ Đã lưu điểm! Bấm "Chụp em tiếp theo" để tiếp tục.'; busy.className = 'status-box success'; setProgress(100);
+      tenEl.value = ''; tenEl.focus(); 
+
+    } catch (err) {
+      ketqua.textContent = `❌ LỖI: ${err.message}`; ketqua.style.color = '#ff6b6b'; 
+      busy.textContent = '❌ Thất bại'; busy.className = 'status-box error'; setProgress(0);
+    } finally { btnCham.disabled = false; }
+  });
+
+  btnXuat.addEventListener('click', () => {
+    if (rows.length === 0) return;
+    const header = ['STT', 'Họ và tên', 'Lớp', 'Điểm', 'Ghi chú'];
+    const lines = [header.join(',')];
+    for (const r of rows) lines.push([r.stt, `"${r.ten}"`, `"${r.lop}"`, r.diem, `"${r.ghichu}"`].join(','));
+    const blob = new Blob(['\ufeff', lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = `Bang_Diem_Trac_Nghiem_${new Date().getTime()}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  });
+
+  btnClear.addEventListener('click', () => {
+    imgHS = null; hsInputs.forEach(i => i.value = ''); 
+    hsPreview.innerHTML = '<div style="text-align:center; color:#90caf9;"><div>📷</div><div>Chưa có bài làm</div></div>';
+    ketqua.textContent = 'Sẵn sàng...'; scoreChip.style.display = 'none'; 
+    busy.textContent = '👉 Đã xóa bài cũ, hãy chụp bài mới.'; busy.className = 'status-box'; setProgress(0);
+    tenEl.value = ''; tenEl.focus();
+  });
+</script>
+
+</body>
+</html>
