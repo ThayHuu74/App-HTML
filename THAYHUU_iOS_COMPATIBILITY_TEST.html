@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>THAYHUU iOS Compatibility Test</title>
+<style>
+:root{--navy:#0b3155;--blue:#0878c9;--sky:#eaf6ff;--red:#d62839;--gold:#f5bd36;--green:#168451;--orange:#b96b00;--ink:#18344e;--muted:#60758a;--line:#cfe3f2;--white:#fff;--shadow:0 10px 28px rgba(11,49,85,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#eaf5fd}
+body{margin:0;min-height:100vh;min-height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eaf6ff 0%,#f8fcff 100%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input{font:inherit}button{touch-action:manipulation;cursor:pointer}
+.wrap{width:min(980px,100%);margin:auto;padding:16px 13px 32px}
+.hero{border-radius:23px;padding:22px 18px;background:linear-gradient(130deg,#082b4c,#0878c9);color:#fff;box-shadow:var(--shadow);text-align:center}
+.kicker{font-size:12px;letter-spacing:1px;font-weight:800;color:#d8efff}.hero h1{font-size:clamp(25px,6vw,39px);line-height:1.1;margin:9px 0;color:#ffd85f}.hero p{max-width:700px;margin:0 auto;color:#edf8ff;line-height:1.5}.author{margin-top:11px;font-size:13px;color:#dcefff}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:17px;margin-top:14px;box-shadow:var(--shadow)}
+h2{font-size:19px;color:var(--navy);margin:0 0 10px}h3{font-size:15px;color:var(--navy);margin:0 0 8px}.sub{color:var(--muted);font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.info{background:#f5faff;border:1px solid #dcecf7;border-radius:13px;padding:11px;min-width:0}.info .label{font-size:11px;color:var(--muted);font-weight:700}.info .value{font-size:14px;font-weight:750;color:var(--navy);margin-top:4px;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;min-height:46px}.primary{background:var(--red);color:white;box-shadow:0 4px 10px rgba(214,40,57,.18)}.secondary{background:#e7f3fc;color:var(--navy);border:1px solid #c8dfef}.gold{background:#ffdf79;color:#493600}.btn:disabled{opacity:.55;cursor:not-allowed}
+.notice{background:#fff8df;border:1px solid #f0d476;border-radius:13px;padding:11px 12px;font-size:13px;line-height:1.5;margin-top:12px}.notice strong{color:#8b5600}
+.status-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.status{display:flex;gap:9px;align-items:flex-start;border:1px solid #dce8f0;border-radius:12px;padding:10px;background:#fff;min-width:0}.dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex:none;background:#96a6b4}.dot.ok{background:#15945c}.dot.warn{background:#d68b12}.dot.fail{background:#d62839}.dot.info{background:#1686cf}.status b{display:block;font-size:13px;color:var(--navy)}.status small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:800;background:#edf2f6;color:#43576a}.pill.ok{background:#e6f6ee;color:#11653f}.pill.warn{background:#fff3d5;color:#865000}.pill.fail{background:#ffe9eb;color:#a91f2c}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.bar{height:9px;background:#e8f0f5;border-radius:99px;overflow:hidden}.bar>span{height:100%;display:block;width:0;background:linear-gradient(90deg,#0b77bd,#20a2dd);transition:width .2s}
+.resultbox{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;line-height:1.5;max-height:300px;overflow:auto}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.footer{text-align:center;color:#738596;font-size:11px;margin:17px 4px 0;line-height:1.5}
+@media(max-width:560px){.wrap{padding:10px 9px 24px}.hero{padding:19px 14px;border-radius:18px}.card{padding:13px;border-radius:15px}.grid,.status-list{grid-template-columns:1fr}.actions .btn{width:100%}.info{padding:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">CÔNG CỤ KIỂM TRA TRƯỚC KHI PHÁT HÀNH</div>
+  <h1>THAYHUU iOS COMPATIBILITY TEST</h1>
+  <p>Kiểm tra các khả năng của trình duyệt trên iPhone/iPad có thể ảnh hưởng đến việc mở và sử dụng ứng dụng HTML.</p>
+  <div class="author">Công cụ hỗ trợ quản lý ứng dụng HTML – Thầy Hữu</div>
+</header>
+<section class="card">
+  <h2>1. Thông tin thiết bị và trình duyệt</h2>
+  <div class="grid">
+    <div class="info"><div class="label">THIẾT BỊ / HỆ ĐIỀU HÀNH</div><div class="value" id="device">Đang nhận diện…</div></div>
+    <div class="info"><div class="label">TRÌNH DUYỆT</div><div class="value" id="browser">Đang nhận diện…</div></div>
+    <div class="info"><div class="label">KÍCH THƯỚC MÀN HÌNH</div><div class="value" id="screenInfo">—</div></div>
+    <div class="info"><div class="label">NGUỒN TRUY CẬP</div><div class="value" id="origin">—</div></div>
+  </div>
+  <div class="notice"><strong>Quyền riêng tư:</strong> Công cụ kiểm tra ngay trên thiết bị. Không gửi họ tên, lớp, tệp Excel/Word, ảnh hoặc dữ liệu cá nhân lên máy chủ. Báo cáo chỉ được tạo khi người kiểm tra chủ động tải hoặc sao chép.</div>
+  <div class="actions"><button class="btn primary" id="runBtn">CHẠY KIỂM TRA CƠ BẢN</button><button class="btn secondary" id="resetBtn">LÀM MỚI</button></div>
+  <div class="row"><span class="sub" id="progressText">Chưa chạy kiểm tra</span><span class="pill" id="summaryPill">Chưa có kết quả</span></div>
+  <div class="bar"><span id="progressBar"></span></div>
+</section>
+<section class="card">
+  <h2>2. Kết quả tương thích</h2>
+  <p class="sub">Các mục được phân loại theo mức độ ảnh hưởng. “Chưa thử” không đồng nghĩa với lỗi; một số chức năng cần thao tác của người dùng.</p>
+  <div class="status-list" id="statusList"><div class="status"><span class="dot info"></span><div><b>Chưa chạy kiểm tra</b><small>Nhấn nút phía trên để bắt đầu.</small></div></div></div>
+</section>
+<section class="card">
+  <h2>3. Kiểm tra mở và đọc tệp</h2>
+  <p class="sub">Chọn một tệp mẫu .xlsx hoặc .docx trên thiết bị. Công cụ chỉ đọc tối đa 64 byte đầu để xác nhận trình duyệt có thể tiếp cận tệp; không tải nội dung tệp lên mạng.</p>
+  <input id="fileInput" type="file" accept=".xlsx,.docx,.xls,.csv,image/*,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+  <div class="actions"><button class="btn gold" id="pickFileBtn">CHỌN TỆP ĐỂ THỬ</button></div>
+  <div class="resultbox" id="fileResult">Chưa chọn tệp.</div>
+</section>
+<section class="card">
+  <h2>4. Kiểm tra âm thanh và đọc tiếng Việt</h2>
+  <p class="sub">Cần nhấn nút trực tiếp để trình duyệt cho phép khởi tạo âm thanh hoặc đọc văn bản. Thiết bị có thể không cài sẵn giọng tiếng Việt.</p>
+  <div class="actions"><button class="btn secondary" id="audioBtn">THỬ PHÁT ÂM THANH</button><button class="btn secondary" id="speechBtn">THỬ ĐỌC TIẾNG VIỆT</button></div>
+  <div class="resultbox" id="mediaResult">Chưa thử âm thanh hoặc giọng đọc.</div>
+</section>
+<section class="card">
+  <h2>5. Xuất báo cáo gửi Thầy Hữu</h2>
+  <p class="sub">Báo cáo gồm thông tin trình duyệt, kết quả các phép thử và ghi chú về những chức năng chưa kiểm tra. Không bao gồm tên học sinh hoặc nội dung tệp đã chọn.</p>
+  <div class="actions"><button class="btn primary" id="downloadBtn" disabled>TẢI BÁO CÁO TXT</button><button class="btn secondary" id="copyBtn" disabled>SAO CHÉP BÁO CÁO</button></div>
+  <div class="resultbox" id="reportPreview">Báo cáo sẽ xuất hiện tại đây sau khi chạy kiểm tra.</div>
+</section>
+<div class="footer">THAYHUU iOS COMPATIBILITY TEST · Bản kiểm tra sàng lọc trình duyệt<br>Việc đạt các phép thử API không bảo đảm mọi ứng dụng đều chạy hoàn chỉnh. Cần thử luồng thực tế của từng ứng dụng.</div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const results=new Map();
+let reportReady=false;
+const ua=navigator.userAgent||'';
+const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const os=isIOS?'iOS/iPadOS':/Android/i.test(ua)?'Android':/Windows/i.test(ua)?'Windows':/Mac OS/i.test(ua)?'macOS':'Không xác định';
+let browser='Trình duyệt không xác định';
+if(/CriOS/i.test(ua))browser='Chrome trên iOS';else if(/FxiOS/i.test(ua))browser='Firefox trên iOS';else if(/EdgiOS/i.test(ua))browser='Edge trên iOS';else if(/OPiOS/i.test(ua))browser='Opera trên iOS';else if(/Safari/i.test(ua)&&!/Chrome|CriOS|Edg|FxiOS|OPiOS/i.test(ua))browser='Safari';else if(/Edg/i.test(ua))browser='Microsoft Edge';else if(/Chrome|Chromium/i.test(ua))browser='Google Chrome';else if(/Firefox/i.test(ua))browser='Firefox';
+$('device').textContent=os+(isIOS?' · '+(/iPhone/i.test(ua)?'iPhone':/iPad/i.test(ua)?'iPad':'thiết bị Apple'):'');
+$('browser').textContent=browser;
+$('screenInfo').textContent=screen.width+' × '+screen.height+' px · DPR '+(devicePixelRatio||1);
+$('origin').textContent=location.origin;
+function add(key,title,status,detail,level='normal'){results.set(key,{title,status,detail,level});renderResults();}
+function renderResults(){
+ const list=$('statusList');list.innerHTML='';
+ for(const r of results.values()){
+  const el=document.createElement('div');el.className='status';
+  const dot=document.createElement('span');dot.className='dot '+(r.level==='ok'?'ok':r.level==='warn'?'warn':r.level==='fail'?'fail':'info');
+  const box=document.createElement('div');const b=document.createElement('b');b.textContent=r.title+' — '+r.status;const sm=document.createElement('small');sm.textContent=r.detail;box.append(b,sm);el.append(dot,box);list.append(el);
+ }
+ const vals=[...results.values()],bad=vals.filter(x=>x.level==='fail').length,warn=vals.filter(x=>x.level==='warn').length;
+ $('summaryPill').textContent=bad?bad+' lỗi · '+warn+' cảnh báo':warn?warn+' cảnh báo':'Không có lỗi đã phát hiện';
+ $('summaryPill').className='pill '+(bad?'fail':warn?'warn':'ok');
+}
+function reportText(){
+ const lines=['THAYHUU iOS COMPATIBILITY TEST','Thời điểm: '+new Date().toLocaleString('vi-VN'),'Hệ điều hành: '+os,'Thiết bị: '+(isIOS?(/iPhone/i.test(ua)?'iPhone':/iPad/i.test(ua)?'iPad':'Apple device'):'Không xác định'),'Trình duyệt: '+browser,'User-Agent: '+ua,'Màn hình: '+screen.width+' x '+screen.height+' px; DPR '+(devicePixelRatio||1),'Nguồn: '+location.href,'','KẾT QUẢ KIỂM TRA'];
+ for(const r of results.values())lines.push('['+r.level.toUpperCase()+'] '+r.title+': '+r.status+' — '+r.detail);
+ lines.push('','GHI CHÚ: Kết quả là phép thử sàng lọc trên trình duyệt tại thời điểm kiểm tra. Cần kiểm thử từng ứng dụng và từng luồng thao tác.');
+ return lines.join('\n');
+}
+function refreshReport(){reportReady=results.size>0;$('downloadBtn').disabled=!reportReady;$('copyBtn').disabled=!reportReady;$('reportPreview').textContent=reportReady?reportText():'Báo cáo sẽ xuất hiện tại đây sau khi chạy kiểm tra.';}
+async function testDeflateRaw(){
+ if(!('DecompressionStream'in window))throw new Error('Không có DecompressionStream');
+ const b64='C/FwjPQIDY139vcNcAzxdPL08QyJjA9xDQ4BAA==';
+ const bin=atob(b64),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+ const ds=new DecompressionStream('deflate-raw');
+ const out=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+ const text=new TextDecoder().decode(out);
+ if(text!=='THAYHUU_COMPATIBILITY_TEST')throw new Error('Dữ liệu giải nén không khớp');
+ return true;
+}
+function testLocalStorage(){const k='thayhuu_ios_test_'+Date.now();try{localStorage.setItem(k,'ok');const v=localStorage.getItem(k);localStorage.removeItem(k);return v==='ok';}catch(e){throw e;}}
+function testIndexedDB(){return new Promise((resolve,reject)=>{
+ if(!('indexedDB'in window)){reject(new Error('Không có IndexedDB'));return;}
+ const name='thayhuu_ios_test_'+Date.now();let settled=false;
+ const req=indexedDB.open(name,1);
+ req.onupgradeneeded=()=>{req.result.createObjectStore('t');};
+ req.onerror=()=>{if(!settled){settled=true;reject(req.error||new Error('Không mở được IndexedDB'));}};
+ req.onsuccess=()=>{const db=req.result;try{const tx=db.transaction('t','readwrite');tx.objectStore('t').put('ok','probe');tx.oncomplete=()=>{const get=db.transaction('t','readonly').objectStore('t').get('probe');get.onsuccess=()=>{const ok=get.result==='ok';db.close();try{const del=indexedDB.deleteDatabase(name);del.onsuccess=()=>resolve(ok);del.onerror=()=>resolve(ok);}catch(e){resolve(ok);}};get.onerror=()=>{db.close();reject(get.error||new Error('Không đọc được dữ liệu'));};};tx.onerror=()=>{db.close();reject(tx.error||new Error('Ghi IndexedDB thất bại'));};}catch(e){db.close();reject(e);}}
+ });}
+function testWorker(){return new Promise((resolve,reject)=>{
+ if(!('Worker'in window)||!('Blob'in window)||!URL.createObjectURL){reject(new Error('Thiếu Worker hoặc Blob URL'));return;}
+ let url,worker,done=false;const finish=(err,val)=>{if(done)return;done=true;try{worker&&worker.terminate();}catch(e){}try{url&&URL.revokeObjectURL(url);}catch(e){}err?reject(err):resolve(val);};
+ try{const blob=new Blob(['self.onmessage=function(e){self.postMessage("WORKER_OK:"+e.data)};'],{type:'text/javascript'});url=URL.createObjectURL(blob);worker=new Worker(url);worker.onmessage=e=>finish(null,e.data==='WORKER_OK:ping');worker.onerror=()=>finish(new Error('Worker khởi chạy nhưng phát sinh lỗi'));worker.postMessage('ping');setTimeout(()=>finish(new Error('Worker không phản hồi trong 2 giây')),2500);}catch(e){finish(e);}
+ });}
+async function runTests(){
+ results.clear();$('progressBar').style.width='0%';$('progressText').textContent='Đang kiểm tra…';$('runBtn').disabled=true;
+ const tasks=[
+  ['js','JavaScript','Đã thực thi được mã kiểm tra.','Có thể chạy JavaScript.'],
+  ['click','Sự kiện chạm / bấm','Nút điều khiển của trang đã nhận thao tác bấm.','Ứng dụng nên ưu tiên sự kiện click cho thao tác chính.'],
+  ['viewport','Viewport di động',document.querySelector('meta[name="viewport"]')?'Có cấu hình viewport cho thiết bị di động.':'Thiếu cấu hình viewport.','Trang kiểm tra nhận diện cấu hình viewport.'],
+  ['fileReader','FileReader',typeof FileReader==='function'?'Có FileReader để đọc file theo cách dự phòng.':'Không có FileReader.','Cần có để đọc tệp trên trình duyệt cũ hơn.'],
+  ['fileArrayBuffer','File.arrayBuffer',typeof File!=='undefined'&&File.prototype&&typeof File.prototype.arrayBuffer==='function'?'Có File.arrayBuffer().':'Không có File.arrayBuffer(); cần dùng FileReader.','Ứng dụng đọc Excel/Word nên có phương án FileReader.'],
+  ['blobStream','Blob.stream',typeof Blob!=='undefined'&&Blob.prototype&&typeof Blob.prototype.stream==='function'?'Có Blob.stream().':'Không có Blob.stream().','Thường được dùng cùng DecompressionStream.'],
+  ['textDecoder','TextDecoder',typeof TextDecoder==='function'?'Có TextDecoder.':'Không có TextDecoder.','Được dùng để giải mã nội dung XML trong tệp Office.'],
+  ['decompression','Giải nén ZIP – deflate-raw','Đang chạy phép giải nén thử…','Quan trọng với ứng dụng tự đọc tệp .xlsx/.docx.'],
+  ['indexeddb','IndexedDB','Đang thử ghi và đọc dữ liệu tạm…','Thường dùng lưu âm thanh hoặc dữ liệu cục bộ.'],
+  ['localstorage','localStorage','Đang thử lưu và đọc một giá trị tạm…','Nếu bị chặn, ứng dụng cần bắt lỗi và có phương án dự phòng.'],
+  ['worker','Web Worker','Đang thử tạo Worker cục bộ…','Có thể ảnh hưởng OCR hoặc xử lý nền.'],
+  ['canvas','Canvas 2D',(()=>{try{return !!document.createElement('canvas').getContext('2d')}catch(e){return false}})()?'Có Canvas 2D.':'Không khởi tạo được Canvas 2D.','Dùng cho vòng quay, biểu đồ và hiệu ứng.'],
+  ['pointer','Pointer Events',('PointerEvent'in window)?'Có Pointer Events.':'Không có Pointer Events; cần sự kiện click/touch dự phòng.','Không nên chỉ dùng pointerenter cho nút thao tác chính.'],
+  ['touch','Touch Events',('ontouchstart'in window)||navigator.maxTouchPoints>0?'Có khả năng nhận thao tác cảm ứng.':'Không nhận diện được Touch Events.','Kiểm tra sơ bộ khả năng cảm ứng.'],
+  ['audioApi','Web Audio API',('AudioContext'in window)||('webkitAudioContext'in window)?'Có API âm thanh.':'Không có Web Audio API.','Cần khởi tạo âm thanh trong thao tác chạm trực tiếp.'],
+  ['speechApi','Speech Synthesis',('speechSynthesis'in window)&&('SpeechSynthesisUtterance'in window)?'Có API đọc văn bản.':'Không có API đọc văn bản.','Có API chưa chắc đã có giọng tiếng Việt.'],
+  ['fullscreen','Fullscreen API',document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen?'Có một biến thể Fullscreen API.':'Không có Fullscreen API chuẩn trên môi trường này.','Không xem đây là lỗi nghiêm trọng; cần có chế độ dùng bình thường không toàn màn hình.'],
+  ['secure','HTTPS / Secure Context',window.isSecureContext?'Trang đang chạy trong Secure Context.':'Trang không ở Secure Context.','Một số API trình duyệt yêu cầu HTTPS.'],
+  ['download','Tạo Blob và tải tệp',typeof Blob==='function'&&typeof URL.createObjectURL==='function'?'Có thể tạo Blob URL.':'Thiếu Blob hoặc URL.createObjectURL.','Tải file thực tế cần thử bằng nút tải riêng.']
+ ];
+ let n=0;
+ for(const [key,title,initialDetail,why] of tasks){
+  let detail=initialDetail;
+  let level='ok',status='Có';
+  try{
+   if(key==='decompression'){await testDeflateRaw();status='Hoạt động';detail='Đã giải nén mẫu deflate-raw và xác nhận nội dung khớp.';}
+   else if(key==='indexeddb'){await testIndexedDB();status='Ghi/đọc được';detail='Đã tạo cơ sở dữ liệu tạm, ghi/đọc giá trị và xóa cơ sở dữ liệu thử nghiệm.';}
+   else if(key==='localstorage'){if(!testLocalStorage())throw new Error('Giá trị đọc lại không khớp');status='Ghi/đọc được';detail='Đã ghi, đọc và xóa khóa thử nghiệm trong localStorage.';}
+   else if(key==='worker'){const ok=await testWorker();if(!ok)throw new Error('Worker trả kết quả không đúng');status='Phản hồi đúng';detail='Worker cục bộ đã nhận thông điệp và trả lại kết quả mong đợi.';}
+   else if(key==='canvas'){if(!detail.startsWith('Có'))throw new Error('Canvas không sẵn sàng');status='Hoạt động';}
+   else if(key==='fileReader'&&!detail.startsWith('Có'))throw new Error('Không hỗ trợ FileReader');
+   else if(key==='textDecoder'&&!detail.startsWith('Có'))throw new Error('Không hỗ trợ TextDecoder');
+   else if(key==='audioApi'&&!detail.startsWith('Có')){level='warn';status='Không hỗ trợ';}
+   else if(key==='speechApi'&&!detail.startsWith('Có')){level='warn';status='Không hỗ trợ';}
+   else if(key==='fullscreen'&&!detail.startsWith('Có')){level='warn';status='Không có';}
+   else if(key==='secure'&&!window.isSecureContext){level='warn';status='Không an toàn';}
+   else if((key==='fileArrayBuffer'||key==='blobStream'||key==='pointer'||key==='touch')&&!detail.startsWith('Có')){level='warn';status='Thiếu API – cần dự phòng';}
+   else if(key==='decompression'&&!('DecompressionStream'in window)){level='fail';status='Không hỗ trợ';}
+   add(key,title,status,detail+' '+why,level);
+  }catch(e){
+   level=(key==='decompression'||key==='indexeddb'||key==='localstorage'||key==='worker'||key==='canvas'||key==='fileReader'||key==='textDecoder')?'fail':'warn';
+   add(key,title,'Thử nghiệm thất bại',String(e&&e.message||e)+'. '+why,level);
+  }
+  n++;$('progressBar').style.width=Math.round(n/tasks.length*100)+'%';$('progressText').textContent='Đã kiểm tra '+n+'/'+tasks.length+' mục';
+ }
+ const bad=[...results.values()].filter(x=>x.level==='fail').length;
+ const warn=[...results.values()].filter(x=>x.level==='warn').length;
+ $('progressText').textContent='Hoàn tất: '+tasks.length+' phép thử';
+ $('runBtn').disabled=false;refreshReport();
+ if(bad)add('summary','Đánh giá tổng quát','Có API cần xử lý trước khi phát hành','Có '+bad+' phép thử thất bại và '+warn+' cảnh báo. Hãy đọc chi tiết và thử luồng thực tế của ứng dụng.','fail');
+ else if(warn)add('summary','Đánh giá tổng quát','Có cảnh báo tương thích','Không phát hiện lỗi nghiêm trọng trong các phép thử tự động, nhưng có '+warn+' mục cần xem xét hoặc thử thủ công.','warn');
+ else add('summary','Đánh giá tổng quát','Các phép thử cơ bản đều đạt','Chưa phát hiện API bị thiếu trong nhóm đã kiểm tra. Điều này không thay thế việc thử từng app.','ok');
+ refreshReport();
+}
+$('runBtn').addEventListener('click',runTests);
+$('resetBtn').addEventListener('click',()=>{results.clear();renderResults();$('progressBar').style.width='0%';$('progressText').textContent='Chưa chạy kiểm tra';$('summaryPill').textContent='Chưa có kết quả';$('summaryPill').className='pill';$('fileResult').textContent='Chưa chọn tệp.';$('mediaResult').textContent='Chưa thử âm thanh hoặc giọng đọc.';refreshReport();});
+$('pickFileBtn').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ const out=$('fileResult');out.textContent='Đang thử đọc '+file.name+' ('+file.size+' byte)…';
+ try{
+  const part=file.slice(0,64);let bytes,method;
+  if(typeof part.arrayBuffer==='function'){try{bytes=new Uint8Array(await part.arrayBuffer());method='File.slice().arrayBuffer()';}catch(err){bytes=await readSlice(part);method='FileReader dự phòng (arrayBuffer lỗi: '+err.message+')';}}
+  else{bytes=await readSlice(part);method='FileReader dự phòng';}
+  const hex=Array.from(bytes.slice(0,8)).map(x=>x.toString(16).padStart(2,'0')).join(' ');
+  out.textContent='ĐỌC TỆP THÀNH CÔNG\nTên: '+file.name+'\nLoại: '+(file.type||'Không khai báo MIME')+'\nDung lượng: '+file.size+' byte\nCách đọc: '+method+'\n8 byte đầu (hex): '+hex+'\n\nTệp chỉ được đọc cục bộ trên thiết bị.';
+  add('fileManual','Thử chọn và đọc tệp','Thành công','Đọc được 64 byte đầu bằng '+method+'.','ok');refreshReport();
+ }catch(err){out.textContent='KHÔNG ĐỌC ĐƯỢC TỆP\n'+String(err&&err.message||err);add('fileManual','Thử chọn và đọc tệp','Thất bại',String(err&&err.message||err),'fail');refreshReport();}
+ e.target.value='';
+});
+function readSlice(blob){return new Promise((resolve,reject)=>{try{const fr=new FileReader();fr.onload=()=>resolve(new Uint8Array(fr.result));fr.onerror=()=>reject(fr.error||new Error('FileReader lỗi'));fr.readAsArrayBuffer(blob);}catch(e){reject(e);}})}
+$('audioBtn').addEventListener('click',()=>{
+ const out=$('mediaResult');try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Thiết bị không hỗ trợ AudioContext');const ctx=new C();ctx.resume().then(()=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=660;gain.gain.value=.035;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.18);setTimeout(()=>ctx.close(),350);out.textContent='Đã yêu cầu phát âm thanh thử. Nếu không nghe thấy tiếng, kiểm tra âm lượng, chế độ im lặng và quyền phát âm thanh của trình duyệt.';add('audioManual','Thử phát âm thanh','Đã gửi lệnh phát','Phép thử được thực hiện sau thao tác chạm của người dùng. Cần xác nhận bằng tai nghe.','warn');refreshReport();}).catch(e=>{out.textContent='Không phát được âm thanh: '+e.message;add('audioManual','Thử phát âm thanh','Thất bại',e.message,'fail');refreshReport();});}catch(e){out.textContent=e.message;add('audioManual','Thử phát âm thanh','Thất bại',e.message,'fail');refreshReport();}
+});
+$('speechBtn').addEventListener('click',()=>{
+ const out=$('mediaResult');try{if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window))throw new Error('Không có Speech Synthesis');const synth=speechSynthesis;synth.cancel();const u=new SpeechSynthesisUtterance('Xin chào. Đây là bài kiểm tra giọng đọc tiếng Việt.');u.lang='vi-VN';u.onstart=()=>{out.textContent='Trình duyệt đã bắt đầu đọc. Hãy xác nhận có nghe được tiếng Việt rõ ràng hay không.';add('speechManual','Thử đọc tiếng Việt','Đã bắt đầu','Cần nghe thực tế để xác nhận chất lượng giọng Việt.','warn');refreshReport();};u.onerror=e=>{out.textContent='Giọng đọc gặp lỗi: '+e.error;add('speechManual','Thử đọc tiếng Việt','Thất bại',e.error,'warn');refreshReport();};synth.speak(u);const voices=synth.getVoices();const vi=voices.filter(v=>/^vi([_-]|$)/i.test(v.lang));if(vi.length)out.textContent='Đã tìm thấy '+vi.length+' giọng tiếng Việt. Đang yêu cầu đọc thử…';}catch(e){out.textContent=e.message;add('speechManual','Thử đọc tiếng Việt','Không thực hiện được',e.message,'warn');refreshReport();}
+});
+$('downloadBtn').addEventListener('click',()=>{const blob=new Blob([reportText()],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Bao_cao_kiem_tra_tuong_thich_'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);});
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText());$('reportPreview').textContent='Đã sao chép báo cáo vào bộ nhớ tạm.\n\n'+reportText();}catch(e){$('reportPreview').textContent='Trình duyệt không cho phép sao chép tự động. Thầy/Cô có thể chọn và sao chép nội dung dưới đây:\n\n'+reportText();}});
+add('js','JavaScript','Đã tải','Tập lệnh của trang đã khởi chạy.','ok');
+add('click','Sự kiện bấm','Đang chờ thao tác','Nhấn nút Chạy kiểm tra để tiếp tục.','info');
+refreshReport();
+})();
+</script>
+</body>
+</html>
