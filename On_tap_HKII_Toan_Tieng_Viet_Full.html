@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- Tối ưu hóa đặc biệt cho iPhone/Zalo: Khóa scale, chống zoom khi tap -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ôn tập HKI - Toán & Tiếng Việt (Tuần 19-35)</title>
+<style>
+:root {
+  /* Bảng màu theo phong cách: Nền xanh - Tiêu đề đỏ - Nhấn vàng kim */
+  --b: #0d3b66;      /* Navy blue */
+  --b2: #87ceeb;     /* Sky blue */
+  --r: #dc2626;      /* Bold red */
+  --g: #16a34a;      /* Green success */
+  --y: #fbbf24;      /* Golden yellow */
+  --y-dark: #b45309; /* Dark gold for text */
+  --m: #64748b;
+  --bg-gradient: linear-gradient(135deg, #0d3b66 0%, #1e3a8a 50%, #3b82f6 100%);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; min-height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  background: var(--bg-gradient); color: #1f2937;
+  /* Chống bôi đen text trên iOS */
+  -webkit-user-select: none; user-select: none;
+  -webkit-text-size-adjust: 100%;
+}
+/* Safe area cho iPhone tai thỏ/Dynamic island */
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+button, input { font: inherit; outline: none; }
+button { touch-action: manipulation; cursor: pointer; } 
+input { font-size: 16px; -webkit-user-select: text; user-select: text; } 
+
+.app { width: min(880px, 100%); margin: auto; padding: 12px; min-height: 100vh; display: flex; flex-direction: column; }
+.screen { display: none; flex: 1; } .screen.on { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Khối Hero Header */
+.hero {
+  background: rgba(255, 255, 255, 0.95);
+  border: 4px solid var(--y);
+  border-radius: 20px; padding: 20px 12px; text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+.school { font-weight: 900; font-size: 15px; color: var(--b); letter-spacing: 0.5px; }
+.title {
+  font-weight: 1000; font-size: clamp(28px, 8vw, 44px); line-height: 1.1; margin: 10px 0;
+  color: var(--r); text-transform: uppercase;
+  text-shadow: 2px 2px 0px rgba(255,255,255,0.8), 3px 3px 5px rgba(0,0,0,0.1);
+}
+.author { font-weight: 800; color: var(--y-dark); background: #fef3c7; padding: 4px 12px; border-radius: 99px; display: inline-block; }
+.icons { font-size: 40px; margin-top: 10px; }
+
+/* Card chứa nội dung */
+.card, .qcard, .result, .subjectCard {
+  background: #fff; border-radius: 20px; padding: 16px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2); margin-top: 15px;
+}
+label { display: block; font-weight: 900; color: var(--b); margin: 10px 0 6px; font-size: 15px; }
+input { width: 100%; border: 2px solid #cbd5e1; border-radius: 14px; padding: 14px; background: #f8fafc; transition: all 0.2s; }
+input:focus { border-color: var(--b2); background: #fff; }
+
+/* Nút bấm vàng kim / xanh / đỏ */
+.btn {
+  width: 100%; border: none; border-radius: 15px; padding: 16px; font-size: 18px; font-weight: 1000;
+  color: #fff; box-shadow: 0 6px 15px rgba(0,0,0,0.2); margin-top: 15px; text-transform: uppercase;
+}
+.btn:active { transform: scale(0.97); }
+.start { background: linear-gradient(135deg, var(--y), #d97706); color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+.again { background: linear-gradient(135deg, #fbbf24, #ea580c); }
+.submit { background: linear-gradient(135deg, #22c55e, #15803d); }
+.back { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+
+.note { text-align: center; color: var(--m); font-size: 13px; margin-top: 10px; font-weight: 600; }
+.menuTitle { text-align: center; font-size: 22px; font-weight: 1000; color: var(--r); margin: 6px 0; }
+
+/* Giao diện 2 cột Môn học & Tuần */
+.splitLayout { display: flex; flex-direction: row; gap: 10px; margin-top: 15px; }
+.col { flex: 1; display: flex; flex-direction: column; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 2px solid #e2e8f0; }
+.colHeader { padding: 12px; font-weight: 1000; font-size: 18px; text-align: center; color: #fff; text-transform: uppercase; }
+.colHeader.math { background: linear-gradient(135deg, #f97316, #c2410c); }
+.colHeader.tv { background: linear-gradient(135deg, #8b5cf6, #5b21b6); }
+.weekGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #f8fafc; }
+.weekBtn { border: 2px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 10px 4px; font-size: 14px; font-weight: 800; color: var(--b); transition: all 0.2s; text-align: center; }
+.weekBtn:active { transform: scale(0.95); background: #f1f5f9; }
+.weekBtn.completed { background: #dcfce7; border-color: var(--g); color: #166534; }
+
+/* Header thanh tiến trình */
+.top {
+  position: sticky; top: env(safe-area-inset-top); z-index: 5;
+  background: rgba(13, 59, 102, 0.9); padding: 12px; border-radius: 0 0 15px 15px;
+  backdrop-filter: blur(10px); margin: -12px -12px 10px -12px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+.topline { display: flex; justify-content: space-between; font-size: 14px; font-weight: 900; color: #fff; }
+.progText { color: var(--y); }
+.bar { height: 8px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.bar>div { height: 100%; background: var(--y); width: 10%; transition: width 0.3s ease; border-radius: 99px; }
+
+.subjectTag { text-align: center; font-weight: 1000; color: #fff; background: var(--r); border-radius: 99px; padding: 6px 15px; margin: 0 auto 10px; width: max-content; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+
+/* Câu hỏi */
+.qnum { display: inline-block; background: #f1f5f9; color: var(--b); border-radius: 99px; padding: 6px 12px; font-weight: 1000; font-size: 14px; }
+.qtitle { text-align: center; color: var(--b); font-weight: 1000; font-size: clamp(20px, 5.5vw, 26px); line-height: 1.3; margin: 12px 0; }
+.visual { min-height: 90px; border: 2px dashed #94a3b8; border-radius: 16px; background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 10px; margin-bottom: 15px; }
+
+.bigText { font-size: clamp(28px, 8vw, 44px); font-weight: 1000; color: var(--b); text-align: center; line-height: 1.2; }
+.equation { font-size: clamp(38px, 11vw, 56px); font-weight: 1000; color: var(--r); }
+.emo { font-size: clamp(38px, 10vw, 50px); line-height: 1; margin: 2px; }
+
+/* Các đáp án */
+.opts { display: grid; grid-template-columns: repeat(1, 1fr); gap: 10px; } 
+.opts.grid-3 { grid-template-columns: repeat(3, 1fr); } 
+
+.opt {
+  border: 3px solid #e2e8f0; background: #fff; border-radius: 14px; min-height: 60px;
+  font-size: clamp(20px, 5.5vw, 26px); font-weight: 1000; color: var(--b);
+  display: flex; align-items: center; justify-content: center; padding: 12px 8px; text-align: center;
+  transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+.opt:active { background: #f1f5f9; transform: scale(0.98); }
+.correct { border-color: var(--g)!important; background: #dcfce7!important; color: #166534!important; }
+.wrong { border-color: var(--r)!important; background: #fee2e2!important; color: #991b1b!important; }
+.locked { pointer-events: none; }
+
+.feed { display: none; margin-top: 15px; padding: 12px; border-radius: 14px; font-weight: 1000; font-size: 18px; text-align: center; }
+.feed.show { display: block; animation: fadeIn 0.3s; }
+.feed.ok { background: #dcfce7; color: #166534; border: 2px solid var(--g); }
+.feed.bad { background: #fee2e2; color: #991b1b; border: 2px solid var(--r); }
+
+/* Màn hình kết quả */
+.result { text-align: center; padding: 25px 15px; position: relative; }
+.resIcon { font-size: 70px; margin-bottom: 10px; }
+.resTitle { font-size: clamp(28px, 8vw, 42px); font-weight: 1000; color: var(--r); text-transform: uppercase; }
+.student { font-size: 18px; font-weight: 900; color: var(--m); margin-top: 5px; }
+.score { font-size: clamp(40px, 10vw, 60px); font-weight: 1000; color: var(--y); text-shadow: 2px 2px 0px var(--b); margin: 15px 0; }
+.msg { font-size: 20px; font-weight: 900; color: var(--b); margin-bottom: 20px; }
+.weekBadge { position: absolute; top: 10px; left: 10px; background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #fff; padding: 6px 12px; border-radius: 8px; font-weight: 900; font-size: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+.foot { text-align: center; color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 800; padding: 15px 0; margin-top: auto; }
+
+#fw { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+</style>
+</head>
+<body>
+<canvas id="fw"></canvas>
+<div class="app">
+
+<!-- MÀN HÌNH ĐĂNG NHẬP -->
+<section id="startScreen" class="screen on">
+  <div class="hero">
+    <div class="school">TRƯỜNG TIỂU HỌC DƯƠNG VĂN HÒA</div>
+    <div class="title">CHỌN MÔN HỌC</div>
+    <div class="author">Tên HS và Lớp</div>
+    <div class="icons">🔢 📖 ⭐</div>
+  </div>
+  <div class="card">
+    <label>Họ và tên học sinh</label>
+    <input id="name" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off" autocorrect="off">
+    <label>Lớp</label>
+    <input id="cls" placeholder="Ví dụ: Một/14" autocomplete="off" autocorrect="off">
+    <button id="go" class="btn start">BẮT ĐẦU NÀO</button>
+    <div class="note">Nhập tên 1 lần và chọn môn ở bước sau nhé.</div>
+  </div>
+  <div class="foot">Tác giả: Nguyễn Thị Kim Ngân</div>
+</section>
+
+<!-- MÀN HÌNH CHỌN MÔN & TUẦN -->
+<section id="menuScreen" class="screen">
+  <div class="hero">
+    <div class="school">CHỌN MÔN HỌC</div>
+    <div id="menuStudent" class="author" style="margin-top: 10px;"></div>
+  </div>
+  
+  <div class="splitLayout">
+    <!-- Cột TOÁN -->
+    <div class="col">
+      <div class="colHeader math">TOÁN</div>
+      <div class="weekGrid" id="mathGrid"></div>
+    </div>
+    <!-- Cột TIẾNG VIỆT -->
+    <div class="col">
+      <div class="colHeader tv">TIẾNG VIỆT</div>
+      <div class="weekGrid" id="tvGrid"></div>
+    </div>
+  </div>
+
+  <div class="subjectCard" style="margin-top: 10px;">
+    <div class="menuTitle">Em chọn môn học và Tuần để vào làm bài nhé!</div>
+  </div>
+  <div class="foot" style="color:var(--m)">Tác giả: Nguyễn Thị Kim Ngân</div>
+</section>
+
+<!-- MÀN HÌNH LÀM BÀI -->
+<section id="quizScreen" class="screen">
+  <div class="top">
+    <div class="topline"><span id="who"></span><span id="pt" class="progText">Câu 1/10</span></div>
+    <div class="bar"><div id="pb"></div></div>
+  </div>
+  <div id="subjectTag" class="subjectTag"></div>
+  <div id="host"></div>
+</section>
+
+<!-- MÀN HÌNH KẾT QUẢ -->
+<section id="resultScreen" class="screen">
+  <div class="result">
+    <div id="wb" class="weekBadge">Tuần ?</div>
+    <div id="ri" class="resIcon">🎉</div>
+    <div id="rt" class="resTitle">XUẤT SẮC!</div>
+    <div id="rs" class="student"></div>
+    <div id="score" class="score">10/10</div>
+    <div id="msg" class="msg">Cô Ngân rất tự hào về em!</div>
+    <button id="again" class="btn again">LÀM LẠI BÀI NÀY</button>
+    <button id="backMenu" class="btn back">TRỞ VỀ CHỌN MÔN</button>
+  </div>
+  <div class="foot" style="color:var(--m)">Tác giả: Nguyễn Thị Kim Ngân</div>
+</section>
+
+</div>
+
+<script>
+(()=>{
+"use strict";
+
+const DATA = {"math": {"19": [{"type": "eq", "title": "10 bằng mấy chục?", "visual": "10 = ?", "options": ["1 chục", "10 chục", "01"], "answer": "1 chục"}, {"type": "eq", "title": "Đọc số", "visual": "11 đọc là gì?", "options": ["Mười một", "Mười hai", "Mười tám"], "answer": "Mười một"}, {"type": "word", "title": "So sánh", "visual": "Từ 10 đến 20 số nào LỚN NHẤT?", "options": ["10", "19", "20"], "answer": "20"}, {"type": "word", "title": "Phân tích số", "visual": "Số 12 gồm:", "options": ["1 chục 2 đ.vị", "2 chục 1 đ.vị", "12 chục"], "answer": "1 chục 2 đ.vị"}, {"type": "word", "title": "Tìm số", "visual": "Số tròn chục lớn nhất bé hơn 21 là:", "options": ["10", "20", "30"], "answer": "20"}, {"type": "eq", "title": "Đọc số", "visual": "16 đọc là gì?", "options": ["Mười sáu", "Mười chín", "Mười một"], "answer": "Mười sáu"}, {"type": "eq", "title": "Đọc số", "visual": "18 đọc là gì?", "options": ["Mười tám", "Mười hai", "Mười năm"], "answer": "Mười tám"}, {"type": "word", "title": "Phân tích số", "visual": "Số 14 gồm:", "options": ["1 chục 4 đ.vị", "4 chục 1 đ.vị", "14 đ.vị"], "answer": "1 chục 4 đ.vị"}, {"type": "word", "title": "Phân tích số", "visual": "Số gồm 1 chục và 7 đơn vị là:", "options": ["17", "71", "7"], "answer": "17"}, {"type": "word", "title": "Phân tích số", "visual": "Số gồm 2 chục và 0 đơn vị là:", "options": ["2", "20", "02"], "answer": "20"}], "20": [{"type": "eq", "title": "Đọc số", "visual": "54 đọc là gì?", "options": ["Năm mươi tư", "Năm mươi bốn", "Hai mươi ba"], "answer": "Năm mươi tư"}, {"type": "eq", "title": "Điền số", "visual": "34 gồm ... chục và ... đơn vị", "options": ["3 và 4", "4 và 3", "30 và 4"], "answer": "3 và 4"}, {"type": "word", "title": "Viết số", "visual": "Hai mươi chín viết là:", "options": ["29", "92", "209"], "answer": "29"}, {"type": "eq", "title": "Điền số còn thiếu", "visual": "20, 22, ..., 26", "options": ["23", "24", "25"], "answer": "24"}, {"type": "word", "title": "Lập số", "visual": "Từ số 7, 9, 2 lập số có 2 chữ số giống nhau:", "options": ["79", "99", "27"], "answer": "99"}, {"type": "eq", "title": "Đọc số", "visual": "15 đọc là gì?", "options": ["Mười lăm", "Mười năm", "Năm mươi"], "answer": "Mười lăm"}, {"type": "eq", "title": "Đọc số", "visual": "48 đọc là gì?", "options": ["Bốn mươi tám", "Tám mươi bốn", "Bốn tám"], "answer": "Bốn mươi tám"}, {"type": "word", "title": "Phân tích số", "visual": "Số gồm 4 chục và 1 đơn vị là:", "options": ["14", "41", "401"], "answer": "41"}, {"type": "word", "title": "Phân tích số", "visual": "Số 89 gồm:", "options": ["8 chục 9 đ.vị", "9 chục 8 đ.vị", "89 chục"], "answer": "8 chục 9 đ.vị"}, {"type": "eq", "title": "Điền số còn thiếu", "visual": "30, 34, ..., 42", "options": ["36", "38", "40"], "answer": "38"}], "21": [{"type": "eq", "title": "Số lớn nhất có 2 chữ số là:", "visual": "?", "options": ["90", "99", "100"], "answer": "99"}, {"type": "eq", "title": "Số bé nhất có hai chữ số khác nhau là:", "visual": "?", "options": ["10", "11", "12"], "answer": "10"}, {"type": "word", "title": "Có bao nhiêu số có 2 chữ số giống nhau?", "visual": "11, 22, 33...", "options": ["8", "9", "10"], "answer": "9"}, {"type": "eq", "title": "3 chục và 7 đơn vị là:", "visual": "?", "options": ["37", "73", "307"], "answer": "37"}, {"type": "word", "title": "Khoanh số lớn nhất", "visual": "99, 71, 100, 78, 52", "options": ["99", "100", "78"], "answer": "100"}, {"type": "word", "title": "Khoanh số bé nhất", "visual": "89, 28, 69, 59, 38", "options": ["28", "38", "89"], "answer": "28"}, {"type": "eq", "title": "Số chẵn lớn nhất có 2 chữ số là:", "visual": "?", "options": ["98", "99", "89"], "answer": "98"}, {"type": "eq", "title": "Số bé nhất có 2 chữ số là:", "visual": "?", "options": ["9", "10", "11"], "answer": "10"}, {"type": "eq", "title": "9 chục và 7 đơn vị là:", "visual": "?", "options": ["97", "79", "907"], "answer": "97"}, {"type": "eq", "title": "2 chục và 5 đơn vị là:", "visual": "?", "options": ["52", "25", "205"], "answer": "25"}], "22": [{"type": "eq", "title": "Số nào lớn nhất:", "visual": "23, 12, 45", "options": ["23", "45", "12"], "answer": "45"}, {"type": "eq", "title": "Số 4 chục bằng số nào:", "visual": "?", "options": ["20", "30", "40"], "answer": "40"}, {"type": "eq", "title": "Điền dấu (>, <, =)", "visual": "34 ... 67", "options": [">", "<", "="], "answer": "<"}, {"type": "eq", "title": "Đúng hay Sai?", "visual": "67 > 23", "options": ["Đúng", "Sai"], "answer": "Đúng"}, {"type": "word", "title": "Số lớn nhất", "visual": "18, 54, 46, 50, 32", "options": ["50", "54", "46"], "answer": "54"}, {"type": "eq", "title": "Số nào bé nhất:", "visual": "12, 56, 32", "options": ["12", "32", "56"], "answer": "12"}, {"type": "eq", "title": "Điền dấu (>, <, =)", "visual": "89 ... 89", "options": [">", "<", "="], "answer": "="}, {"type": "eq", "title": "Điền dấu (>, <, =)", "visual": "45 ... 54", "options": [">", "<", "="], "answer": "<"}, {"type": "word", "title": "Sắp xếp từ bé đến lớn:", "visual": "78, 12, 90", "options": ["12, 78, 90", "90, 78, 12", "12, 90, 78"], "answer": "12, 78, 90"}, {"type": "eq", "title": "Đúng hay Sai?", "visual": "34 = 34", "options": ["Đúng", "Sai"], "answer": "Đúng"}], "23": [{"type": "eq", "title": "Bảng 1 đến 100", "visual": "Số bé nhất có 2 chữ số là:", "options": ["10", "11", "99"], "answer": "10"}, {"type": "eq", "title": "Đọc số", "visual": "80 đọc là:", "options": ["tám chục", "tám mươi", "tám không"], "answer": "tám mươi"}, {"type": "word", "title": "Tách số", "visual": "Số 64 gồm ...", "options": ["60 và 4", "6 và 40", "40 và 6"], "answer": "60 và 4"}, {"type": "eq", "title": "Có bao nhiêu số tròn chục?", "visual": "10, 20, 30...", "options": ["8 số", "9 số", "10 số"], "answer": "9 số"}, {"type": "word", "title": "Số ở giữa 88 và 93", "visual": "Chọn dãy đúng:", "options": ["89, 90, 91, 92", "87, 88, 89", "93, 94"], "answer": "89, 90, 91, 92"}, {"type": "eq", "title": "Đọc số", "visual": "45 đọc là:", "options": ["bốn năm", "bốn mươi lăm", "bốn mươi năm"], "answer": "bốn mươi lăm"}, {"type": "eq", "title": "Số đứng trước 40 là:", "visual": "?", "options": ["38", "39", "41"], "answer": "39"}, {"type": "word", "title": "Có bao nhiêu số có 1 chữ số?", "visual": "0, 1, 2...", "options": ["9 số", "10 số", "11 số"], "answer": "10 số"}, {"type": "word", "title": "Tách số", "visual": "Số 85 gồm ...", "options": ["80 và 5", "8 và 5", "50 và 8"], "answer": "80 và 5"}, {"type": "word", "title": "Tách số", "visual": "Số 19 gồm ...", "options": ["10 và 9", "1 và 9", "90 và 1"], "answer": "10 và 9"}], "24": [{"type": "eq", "title": "Điền số", "visual": "20, ..., 24", "options": ["21", "22", "23"], "answer": "22"}, {"type": "eq", "title": "Điền số", "visual": "67, ..., 69", "options": ["66", "68", "70"], "answer": "68"}, {"type": "word", "title": "Sắp xếp từ lớn đến bé", "visual": "12, 55, 3", "options": ["55, 12, 3", "3, 12, 55", "12, 3, 55"], "answer": "55, 12, 3"}, {"type": "word", "title": "Số lớn nhất", "visual": "12, 33, 89, 9", "options": ["33", "89", "9"], "answer": "89"}, {"type": "eq", "title": "Số gồm 8 chục 2 đơn vị là:", "visual": "?", "options": ["28", "82", "802"], "answer": "82"}, {"type": "eq", "title": "Số ở giữa 62 và 64 là:", "visual": "?", "options": ["61", "63", "65"], "answer": "63"}, {"type": "word", "title": "Phân tích số", "visual": "Số 76 gồm:", "options": ["7 chục 6 đ.vị", "6 chục 7 đ.vị", "70 chục 6 đ.vị"], "answer": "7 chục 6 đ.vị"}, {"type": "word", "title": "Viết số", "visual": "Tám mươi mốt viết là:", "options": ["81", "18", "801"], "answer": "81"}, {"type": "word", "title": "Viết số", "visual": "Hai mươi tư viết là:", "options": ["24", "42", "204"], "answer": "24"}, {"type": "word", "title": "Phân tích số", "visual": "Số 50 gồm:", "options": ["5 chục 0 đ.vị", "0 chục 5 đ.vị", "50 chục"], "answer": "5 chục 0 đ.vị"}], "25": [{"type": "word", "title": "So sánh độ dài", "visual": "Cái bút chì và cái tẩy, cái nào DÀI HƠN?", "options": ["Bút chì", "Cái tẩy", "Bằng nhau"], "answer": "Bút chì"}, {"type": "word", "title": "So sánh độ cao", "visual": "Ngôi nhà và cái cây, cái nào CAO HƠN?", "options": ["Cái cây", "Ngôi nhà", "Tùy hình"], "answer": "Cái cây"}, {"type": "eq", "title": "Đoán chiều dài", "visual": "Quyển vở khoảng bao nhiêu cm?", "options": ["2 cm", "20 cm", "200 cm"], "answer": "20 cm"}, {"type": "word", "title": "Từ trái nghĩa", "visual": "Dài nhất ngược với ...", "options": ["Ngắn nhất", "Thấp nhất", "Cao nhất"], "answer": "Ngắn nhất"}, {"type": "word", "title": "Từ trái nghĩa", "visual": "Cao nhất ngược với ...", "options": ["Thấp nhất", "Dài nhất", "Ngắn nhất"], "answer": "Thấp nhất"}, {"type": "eq", "title": "So sánh", "visual": "Bút sáp và điện thoại, đồ vật nào NGẮN HƠN?", "options": ["Bút sáp", "Điện thoại", "Bằng nhau"], "answer": "Bút sáp"}, {"type": "eq", "title": "So sánh", "visual": "Tòa nhà 3 tầng và ngôi nhà 1 tầng, đâu CAO NHẤT?", "options": ["Tòa nhà 3 tầng", "Ngôi nhà 1 tầng", "Bằng nhau"], "answer": "Tòa nhà 3 tầng"}, {"type": "word", "title": "So sánh độ dài", "visual": "Con kiến và con voi, con nào DÀI HƠN?", "options": ["Con voi", "Con kiến", "Bằng nhau"], "answer": "Con voi"}, {"type": "eq", "title": "Đơn vị đo", "visual": "Chiều dài tính bằng gì?", "options": ["kg", "cm", "lít"], "answer": "cm"}, {"type": "word", "title": "So sánh", "visual": "Cái thước kẻ và cái gôm, cái nào NGẮN NHẤT?", "options": ["Cái gôm", "Cái thước", "Bằng nhau"], "answer": "Cái gôm"}], "26": [{"type": "eq", "title": "Đọc số đo", "visual": "Cây bút dài 15 xăng-ti-mét viết là:", "options": ["15 cm", "15 mc", "15 m"], "answer": "15 cm"}, {"type": "eq", "title": "Tính toán với cm", "visual": "10 cm + 5 cm = ?", "options": ["15 cm", "15", "5 cm"], "answer": "15 cm"}, {"type": "eq", "title": "Tính toán với cm", "visual": "20 cm - 10 cm = ?", "options": ["30 cm", "10 cm", "10"], "answer": "10 cm"}, {"type": "word", "title": "So sánh", "visual": "12 cm ... 15 cm", "options": [">", "<", "="], "answer": "<"}, {"type": "word", "title": "So sánh", "visual": "30 cm ... 20 cm + 10 cm", "options": [">", "<", "="], "answer": "="}, {"type": "eq", "title": "Tính toán với cm", "visual": "8 cm + 12 cm = ?", "options": ["20 cm", "18 cm", "20"], "answer": "20 cm"}, {"type": "eq", "title": "Tính toán với cm", "visual": "25 cm - 5 cm = ?", "options": ["20 cm", "30 cm", "20"], "answer": "20 cm"}, {"type": "word", "title": "Đơn vị", "visual": "Đơn vị xăng-ti-mét viết tắt là:", "options": ["m", "cm", "c"], "answer": "cm"}, {"type": "eq", "title": "Giải toán", "visual": "Sợi dây dài 15cm, cắt đi 5cm. Còn lại?", "options": ["10 cm", "20 cm", "10"], "answer": "10 cm"}, {"type": "word", "title": "So sánh", "visual": "Đoạn A dài 10cm, Đoạn B dài 8cm. Đoạn nào DÀI HƠN?", "options": ["Đoạn A", "Đoạn B", "Bằng nhau"], "answer": "Đoạn A"}], "27": [{"type": "eq", "title": "Tính", "visual": "67 + 2 = ?", "options": ["68", "69", "70"], "answer": "69"}, {"type": "eq", "title": "Tính", "visual": "78 + 1 = ?", "options": ["77", "79", "80"], "answer": "79"}, {"type": "eq", "title": "Tính", "visual": "23 + 3 = ?", "options": ["25", "26", "27"], "answer": "26"}, {"type": "eq", "title": "Tính", "visual": "11 + 6 = ?", "options": ["16", "17", "18"], "answer": "17"}, {"type": "eq", "title": "Tính", "visual": "32 + 4 = ?", "options": ["35", "36", "37"], "answer": "36"}, {"type": "eq", "title": "Điền số", "visual": "76 + 1 = ?", "options": ["75", "77", "78"], "answer": "77"}, {"type": "eq", "title": "Điền số", "visual": "... + 6 = 98", "options": ["91", "92", "93"], "answer": "92"}, {"type": "eq", "title": "Tính 2 bước", "visual": "56 + 2 + 1 = ?", "options": ["58", "59", "60"], "answer": "59"}, {"type": "eq", "title": "Tính 2 bước", "visual": "4 + 12 + 4 = ?", "options": ["18", "19", "20"], "answer": "20"}, {"type": "word", "title": "Giải toán", "visual": "Lớp 1A có 20 nam và 9 nữ. Hỏi có tất cả?", "options": ["28 bạn", "29 bạn", "30 bạn"], "answer": "29 bạn"}], "28": [{"type": "eq", "title": "Tính", "visual": "57 + 12 = ?", "options": ["68", "69", "70"], "answer": "69"}, {"type": "eq", "title": "Tính", "visual": "78 + 11 = ?", "options": ["88", "89", "90"], "answer": "89"}, {"type": "eq", "title": "Tính", "visual": "43 + 16 = ?", "options": ["58", "59", "60"], "answer": "59"}, {"type": "eq", "title": "Tính", "visual": "81 + 10 = ?", "options": ["90", "91", "92"], "answer": "91"}, {"type": "eq", "title": "Tính", "visual": "72 + 14 = ?", "options": ["85", "86", "87"], "answer": "86"}, {"type": "eq", "title": "Tính nhẩm", "visual": "16 + 3 = ?", "options": ["18", "19", "20"], "answer": "19"}, {"type": "eq", "title": "Tính nhẩm", "visual": "45 + 4 = ?", "options": ["48", "49", "50"], "answer": "49"}, {"type": "word", "title": "Đúng hay Sai?", "visual": "17 + 61 = 75 + 1", "options": ["Đúng", "Sai"], "answer": "Sai"}, {"type": "word", "title": "Giải toán", "visual": "Chuồng có 18 gà, mua thêm 21 con. Có tất cả?", "options": ["38 con", "39 con", "40 con"], "answer": "39 con"}, {"type": "eq", "title": "Điền dấu", "visual": "33 ... 12 + 33", "options": ["<", ">", "="], "answer": "<"}], "29": [{"type": "eq", "title": "Tính", "visual": "88 - 5 = ?", "options": ["82", "83", "84"], "answer": "83"}, {"type": "eq", "title": "Tính", "visual": "51 - 1 = ?", "options": ["49", "50", "51"], "answer": "50"}, {"type": "eq", "title": "Tính", "visual": "30 - 0 = ?", "options": ["0", "30", "3"], "answer": "30"}, {"type": "eq", "title": "Tính", "visual": "19 - 3 = ?", "options": ["15", "16", "17"], "answer": "16"}, {"type": "eq", "title": "Tính", "visual": "77 - 4 = ?", "options": ["72", "73", "74"], "answer": "73"}, {"type": "eq", "title": "Điền dấu", "visual": "19 ... 67", "options": ["<", ">", "="], "answer": "<"}, {"type": "eq", "title": "Điền dấu", "visual": "69 ... 88", "options": ["<", ">", "="], "answer": "<"}, {"type": "word", "title": "Chọn phép tính bằng 23", "visual": "Phép tính nào đúng?", "options": ["25 - 2", "27 - 1", "24 - 3"], "answer": "25 - 2"}, {"type": "word", "title": "Nối kết quả", "visual": "28 - 1 = ?", "options": ["26", "27", "28"], "answer": "27"}, {"type": "word", "title": "Giải toán", "visual": "Có 29 con vịt, bán đi 9 con. Còn lại?", "options": ["19 con", "20 con", "21 con"], "answer": "20 con"}], "30": [{"type": "eq", "title": "Tính", "visual": "45 - 3 = ?", "options": ["41", "42", "43"], "answer": "42"}, {"type": "eq", "title": "Tính", "visual": "32 + 5 = ?", "options": ["36", "37", "38"], "answer": "37"}, {"type": "eq", "title": "Điền dấu", "visual": "50 + 10 ... 60", "options": ["<", ">", "="], "answer": "="}, {"type": "eq", "title": "Tính nhẩm", "visual": "99 - 9 = ?", "options": ["89", "90", "91"], "answer": "90"}, {"type": "eq", "title": "Tính", "visual": "77 - 5 = ?", "options": ["71", "72", "73"], "answer": "72"}, {"type": "word", "title": "Đúng hay Sai?", "visual": "86 cm - 2 cm = 84 cm", "options": ["Đúng", "Sai"], "answer": "Đúng"}, {"type": "word", "title": "Giải toán", "visual": "Mẹ mua 15 quả cam, ăn mất 4 quả. Còn lại?", "options": ["10 quả", "11 quả", "12 quả"], "answer": "11 quả"}, {"type": "eq", "title": "Tính", "visual": "21 + 7 = ?", "options": ["27", "28", "29"], "answer": "28"}, {"type": "eq", "title": "Điền số", "visual": "88 - ... = 80", "options": ["7", "8", "9"], "answer": "8"}, {"type": "word", "title": "Chọn số", "visual": "Số lớn nhất có 2 chữ số là:", "options": ["98", "99", "100"], "answer": "99"}], "31": [{"type": "eq", "title": "Tính", "visual": "98 - 42 = ?", "options": ["55", "56", "57"], "answer": "56"}, {"type": "eq", "title": "Tính", "visual": "44 - 21 = ?", "options": ["22", "23", "24"], "answer": "23"}, {"type": "eq", "title": "Tính", "visual": "55 - 33 = ?", "options": ["21", "22", "23"], "answer": "22"}, {"type": "eq", "title": "Tính", "visual": "67 - 31 = ?", "options": ["35", "36", "37"], "answer": "36"}, {"type": "eq", "title": "Tính nhẩm", "visual": "70 - 10 = ?", "options": ["50", "60", "70"], "answer": "60"}, {"type": "eq", "title": "Tính nhẩm", "visual": "80 - 30 = ?", "options": ["40", "50", "60"], "answer": "50"}, {"type": "word", "title": "Giải toán", "visual": "Dây dài 42cm, cắt đi 11cm. Còn lại?", "options": ["30 cm", "31 cm", "32 cm"], "answer": "31 cm"}, {"type": "word", "title": "Giải toán", "visual": "Sách 68 trang, đã đọc 30 trang. Cần đọc thêm?", "options": ["37 trang", "38 trang", "39 trang"], "answer": "38 trang"}, {"type": "eq", "title": "Đúng hay Sai?", "visual": "79 - 23 = 56", "options": ["Đúng", "Sai"], "answer": "Đúng"}, {"type": "eq", "title": "Điền dấu", "visual": "99 ... 100", "options": ["<", ">", "="], "answer": "<"}], "32": [{"type": "eq", "title": "Xem đồng hồ", "visual": "Kim dài chỉ số 12, kim ngắn chỉ số 7 là mấy giờ?", "options": ["6 giờ", "7 giờ", "8 giờ"], "answer": "7 giờ"}, {"type": "eq", "title": "Xem đồng hồ", "visual": "Kim dài chỉ số 12, kim ngắn chỉ số 10 là mấy giờ?", "options": ["9 giờ", "10 giờ", "11 giờ"], "answer": "10 giờ"}, {"type": "word", "title": "Xem lịch", "visual": "Hôm nay là thứ ba ngày 18. Thứ năm là ngày mấy?", "options": ["Ngày 19", "Ngày 20", "Ngày 21"], "answer": "Ngày 20"}, {"type": "word", "title": "Đọc lịch", "visual": "Thứ 4 ngày 17. Thứ 6 là ngày mấy?", "options": ["Ngày 18", "Ngày 19", "Ngày 20"], "answer": "Ngày 19"}, {"type": "word", "title": "Đọc đồng hồ", "visual": "11 giờ thì kim ngắn chỉ số mấy?", "options": ["Số 10", "Số 11", "Số 12"], "answer": "Số 11"}, {"type": "word", "title": "Xem lịch", "visual": "Sau chủ nhật là thứ mấy?", "options": ["Thứ hai", "Thứ bảy", "Thứ ba"], "answer": "Thứ hai"}, {"type": "eq", "title": "Giải bài", "visual": "Vào học 7 giờ, tan học 10 giờ. Học mấy giờ?", "options": ["2 giờ", "3 giờ", "4 giờ"], "answer": "3 giờ"}, {"type": "eq", "title": "Xem đồng hồ", "visual": "Đúng 6 giờ thì kim dài chỉ số mấy?", "options": ["Số 6", "Số 12", "Số 1"], "answer": "Số 12"}, {"type": "word", "title": "Xem lịch", "visual": "Một tuần có mấy ngày?", "options": ["5 ngày", "6 ngày", "7 ngày"], "answer": "7 ngày"}, {"type": "word", "title": "Nhận biết", "visual": "Kim ngắn chỉ giờ, kim dài chỉ gì?", "options": ["Chỉ phút", "Chỉ giây", "Chỉ ngày"], "answer": "Chỉ phút"}], "33": [{"type": "eq", "title": "Số 72 gồm", "visual": "?", "options": ["70 và 2", "7 và 2", "20 và 7"], "answer": "70 và 2"}, {"type": "eq", "title": "Số 84 gồm", "visual": "?", "options": ["80 và 4", "8 và 4", "40 và 8"], "answer": "80 và 4"}, {"type": "eq", "title": "Số 98 gồm", "visual": "?", "options": ["90 và 8", "9 và 8", "80 và 9"], "answer": "90 và 8"}, {"type": "word", "title": "Số ở giữa", "visual": "Giữa 88 và 93 có các số:", "options": ["89, 90, 91, 92", "87, 88", "93, 94"], "answer": "89, 90, 91, 92"}, {"type": "word", "title": "Tính", "visual": "71 cm + 25 cm = ?", "options": ["95 cm", "96 cm", "97 cm"], "answer": "96 cm"}, {"type": "word", "title": "Tính", "visual": "17 cm - 6 cm = ?", "options": ["10 cm", "11 cm", "12 cm"], "answer": "11 cm"}, {"type": "eq", "title": "Tính", "visual": "23 cm + 12 cm = ?", "options": ["34 cm", "35 cm", "36 cm"], "answer": "35 cm"}, {"type": "eq", "title": "Đúng hay Sai?", "visual": "94 cm - 91 cm = 3 cm", "options": ["Đúng", "Sai"], "answer": "Đúng"}, {"type": "word", "title": "Lập số", "visual": "Từ số 7, 2 lập số có 2 chữ số:", "options": ["72, 27", "70, 20", "22, 77"], "answer": "72, 27"}, {"type": "word", "title": "Sắp xếp", "visual": "23, 37, 73. Xếp từ bé đến lớn:", "options": ["23, 37, 73", "73, 37, 23", "37, 23, 73"], "answer": "23, 37, 73"}], "34": [{"type": "word", "title": "Đọc số", "visual": "Chín mươi ba viết là:", "options": ["39", "93", "903"], "answer": "93"}, {"type": "word", "title": "Đọc số", "visual": "Năm mươi tám viết là:", "options": ["58", "85", "508"], "answer": "58"}, {"type": "eq", "title": "Trả lời", "visual": "Từ 0 đến 9 có mấy số?", "options": ["9 số", "10 số", "11 số"], "answer": "10 số"}, {"type": "eq", "title": "Tính", "visual": "45 - 23 = ?", "options": ["21", "22", "23"], "answer": "22"}, {"type": "eq", "title": "Tính", "visual": "78 - 8 = ?", "options": ["60", "70", "80"], "answer": "70"}, {"type": "word", "title": "Sắp xếp", "visual": "Dãy nào từ bé đến lớn?", "options": ["23, 25, 27, 29", "29, 27, 25", "23, 29, 25"], "answer": "23, 25, 27, 29"}, {"type": "eq", "title": "So sánh", "visual": "89 - 12 ... 78 + 11", "options": [">", "<", "="], "answer": "<"}, {"type": "word", "title": "Giải toán", "visual": "An có 45 kẹo, cho Mai 15 kẹo. An còn?", "options": ["20 kẹo", "30 kẹo", "40 kẹo"], "answer": "30 kẹo"}, {"type": "word", "title": "Đồng hồ", "visual": "Kim ngắn chỉ 3, kim dài chỉ 12 là mấy giờ?", "options": ["2 giờ", "3 giờ", "12 giờ"], "answer": "3 giờ"}, {"type": "eq", "title": "Tính", "visual": "12 + 53 = ?", "options": ["64", "65", "66"], "answer": "65"}], "35": [{"type": "eq", "title": "Tính", "visual": "17 - 2 = ?", "options": ["14", "15", "16"], "answer": "15"}, {"type": "eq", "title": "Điền số", "visual": "Số liền sau số 20 là:", "options": ["19", "20", "21"], "answer": "21"}, {"type": "eq", "title": "Điền số", "visual": "Số liền trước số 30 là:", "options": ["29", "30", "31"], "answer": "29"}, {"type": "eq", "title": "Tính 2 bước", "visual": "7 + 3 - 8 = ?", "options": ["2", "3", "4"], "answer": "2"}, {"type": "eq", "title": "Tính 2 bước", "visual": "10 - 7 + 3 = ?", "options": ["5", "6", "7"], "answer": "6"}, {"type": "word", "title": "Giải toán", "visual": "Dây 1 dài 11cm, dây 2 dài 8cm. Cả hai dài?", "options": ["18 cm", "19 cm", "20 cm"], "answer": "19 cm"}, {"type": "word", "title": "Giải toán", "visual": "Mẹ treo 23 áo và quần, có 10 áo. Số quần là?", "options": ["12 cái", "13 cái", "14 cái"], "answer": "13 cái"}, {"type": "eq", "title": "Điền số", "visual": "10 + ... = 68", "options": ["57", "58", "59"], "answer": "58"}, {"type": "eq", "title": "Tính", "visual": "84 + 5 = ?", "options": ["88", "89", "90"], "answer": "89"}, {"type": "eq", "title": "Điền dấu", "visual": "17 - 4 ... 16 - 3", "options": [">", "<", "="], "answer": "="}]}, "tv": {"19": [{"type": "word", "title": "Đọc hiểu", "visual": "Gà và Vịt học lớp cô giáo nào?", "options": ["Cô Họa Mi", "Cô Chim Khách", "Cô Sơn Ca"], "answer": "Cô Họa Mi"}, {"type": "word", "title": "Đọc hiểu", "visual": "Thấy ai, Vịt cũng làm gì?", "options": ["Hét toáng lên ầm ĩ", "Khoanh tay chào", "Im lặng"], "answer": "Hét toáng lên ầm ĩ"}, {"type": "word", "title": "Điền s/x", "visual": "học ...inh", "options": ["s", "x", "ch"], "answer": "s"}, {"type": "word", "title": "Điền tr/ch", "visual": "bút ...ì", "options": ["ch", "tr", "th"], "answer": "ch"}, {"type": "word", "title": "Điền từ", "visual": "Trời rét, Nam mặc áo ...", "options": ["khoác", "thoáng mát", "kế"], "answer": "khoác"}, {"type": "word", "title": "Chính tả", "visual": "Giữa (trang/chang) bìa...", "options": ["trang", "chang", "tang"], "answer": "trang"}, {"type": "word", "title": "Sắp xếp câu", "visual": "ngoe nguẩy, / chú mèo, / cái đuôi", "options": ["Chú mèo ngoe nguẩy cái đuôi.", "Cái đuôi chú mèo ngoe nguẩy."], "answer": "Chú mèo ngoe nguẩy cái đuôi."}, {"type": "word", "title": "Ghép từ", "visual": "Tình bạn ...", "options": ["thân thiết", "ngoe nguẩy", "giăng tơ"], "answer": "thân thiết"}, {"type": "word", "title": "Đọc hiểu", "visual": "Việc làm nào chứng tỏ Gà ngoan?", "options": ["Khoanh tay chào", "Học chăm chỉ", "Hét toáng lên"], "answer": "Khoanh tay chào"}, {"type": "word", "title": "Điền từ", "visual": "Nhện ... để bẫy mồi.", "options": ["giăng tơ", "sinh nhật", "lông gai"], "answer": "giăng tơ"}], "20": [{"type": "word", "title": "Điền s/x", "visual": "ngôi ...ao", "options": ["s", "x", "ch"], "answer": "s"}, {"type": "word", "title": "Điền vần", "visual": "băng t... (uyt/uyêt)", "options": ["uyêt", "uyt", "iêt"], "answer": "uyêt"}, {"type": "word", "title": "Ghép câu", "visual": "Chú mèo ...", "options": ["nằm sưởi nắng ở thềm nhà.", "chơi trốn tìm.", "tập múa sạp."], "answer": "nằm sưởi nắng ở thềm nhà."}, {"type": "word", "title": "Sắp xếp", "visual": "tấp nập, / chở cá, / tàu, / bờ, / vào", "options": ["Tàu chở cá vào bờ tấp nập.", "Tàu vào bờ chở cá tấp nập."], "answer": "Tàu chở cá vào bờ tấp nập."}, {"type": "word", "title": "Điền vần", "visual": "áo kh... (oac/oăng)", "options": ["oac", "oăng", "anh"], "answer": "oac"}, {"type": "word", "title": "Chính tả", "visual": "Mẹ em là (giáo viên / dáo viên)", "options": ["giáo viên", "dáo viên", "giáo diên"], "answer": "giáo viên"}, {"type": "word", "title": "Chính tả", "visual": "Mẹ rất (chăm chỉ / chăm trỉ)", "options": ["chăm chỉ", "chăm trỉ", "trăm chỉ"], "answer": "chăm chỉ"}, {"type": "word", "title": "Ghép câu", "visual": "Chúng em ...", "options": ["tập múa sạp với các bạn.", "nằm sưởi nắng.", "kêu ầm ĩ."], "answer": "tập múa sạp với các bạn."}, {"type": "word", "title": "Chính tả", "visual": "Đêm nay con ngủ no (tròn / chòn)", "options": ["tròn", "chòn", "giòn"], "answer": "tròn"}, {"type": "word", "title": "Hiểu thơ", "visual": "Mẹ là ngọn gió của con suốt ...", "options": ["đời", "ngày", "đêm"], "answer": "đời"}], "21": [{"type": "word", "title": "Đọc hiểu", "visual": "Bố của bạn nhỏ làm nghề gì?", "options": ["Bộ đội", "Kĩ sư", "Giáo viên"], "answer": "Bộ đội"}, {"type": "word", "title": "Đọc hiểu", "visual": "Bố gửi gì cho bạn nhỏ?", "options": ["Nghìn cái nhớ, thương, hôn", "Đồ chơi", "Sách vở"], "answer": "Nghìn cái nhớ, thương, hôn"}, {"type": "word", "title": "Chính tả", "visual": "Chọn từ ĐÚNG:", "options": ["im lặng", "im nặng", "im lặn"], "answer": "im lặng"}, {"type": "word", "title": "Chính tả", "visual": "Chọn từ ĐÚNG:", "options": ["dịu dàng", "rịu ràng", "dịu dằng"], "answer": "dịu dàng"}, {"type": "word", "title": "Sắp xếp", "visual": "âu yếm, / gà mẹ, / nhìn, / đàn con", "options": ["Gà mẹ âu yếm nhìn đàn con.", "Nhìn đàn con âu yếm gà mẹ."], "answer": "Gà mẹ âu yếm nhìn đàn con."}, {"type": "word", "title": "Điền từ", "visual": "Mỗi lần em ốm, mẹ rất ...", "options": ["lo lắng", "mỉm cười", "nhẹ"], "answer": "lo lắng"}, {"type": "word", "title": "Điền l/n", "visual": "niềm vui hay ...iềm vui?", "options": ["n", "l", "m"], "answer": "n"}, {"type": "word", "title": "Điền c/k", "visual": "...ỉ niệm", "options": ["k", "c", "q"], "answer": "k"}, {"type": "word", "title": "Điền tr/ch", "visual": "Gà mẹ ...o Hà con gà", "options": ["ch", "tr", "th"], "answer": "ch"}, {"type": "word", "title": "Đọc hiểu thơ", "visual": "Vì biết em rất ngoan, tay súng thêm...", "options": ["vững vàng", "lo lắng", "bận rộn"], "answer": "vững vàng"}], "22": [{"type": "word", "title": "Điền tr/ch", "visual": "cây ...e", "options": ["tr", "ch", "th"], "answer": "tr"}, {"type": "word", "title": "Điền tr/ch", "visual": "giò ...ả", "options": ["ch", "tr", "s"], "answer": "ch"}, {"type": "word", "title": "Ghép câu", "visual": "Buổi tối gia đình em thường ...", "options": ["quây quần bên nhau.", "chơi cờ vua.", "cho bé ngủ."], "answer": "quây quần bên nhau."}, {"type": "word", "title": "Ghép câu", "visual": "Bà hát ...", "options": ["cho bé Na ngủ.", "chơi cờ vua.", "quây quần."], "answer": "cho bé Na ngủ."}, {"type": "word", "title": "Chính tả", "visual": "Bố mẹ đưa Hiếu đi (xở thú / sở thú)", "options": ["sở thú", "xở thú", "sỡ thú"], "answer": "sở thú"}, {"type": "word", "title": "Chính tả", "visual": "Khỉ thì (leo cheo / leo trèo)", "options": ["leo trèo", "leo cheo", "neo trèo"], "answer": "leo trèo"}, {"type": "word", "title": "Sắp xếp", "visual": "chạy, / đàn gà con, / lon ton, / chân mẹ, / quanh", "options": ["Đàn gà con chạy lon ton quanh chân mẹ.", "Đàn gà con chạy quanh chân mẹ lon ton."], "answer": "Đàn gà con chạy lon ton quanh chân mẹ."}, {"type": "word", "title": "Vần", "visual": "Điền vần (oac / ooc): áo kh...", "options": ["oac", "ooc", "oc"], "answer": "oac"}, {"type": "word", "title": "Đọc thơ", "visual": "Mẹ là ngọn gió của con suốt...", "options": ["đời", "đêm", "ngày"], "answer": "đời"}, {"type": "word", "title": "Chính tả", "visual": "Chọn từ ĐÚNG:", "options": ["chăm chỉ", "trăm chỉ", "chăm trỉ"], "answer": "chăm chỉ"}], "23": [{"type": "word", "title": "Đọc hiểu", "visual": "Trường học được gọi là gì?", "options": ["Ngôi nhà thứ hai", "Ngôi nhà yêu dấu", "Gia đình"], "answer": "Ngôi nhà thứ hai"}, {"type": "word", "title": "Đọc hiểu", "visual": "Ở trường có những gì thú vị?", "options": ["Cô giáo như mẹ, bè bạn thân", "Đồ chơi đẹp", "Nhiều bánh kẹo"], "answer": "Cô giáo như mẹ, bè bạn thân"}, {"type": "word", "title": "Chính tả", "visual": "Chọn từ ĐÚNG:", "options": ["trường học", "chường học", "trường xọc"], "answer": "trường học"}, {"type": "word", "title": "Chính tả", "visual": "Chọn từ ĐÚNG:", "options": ["xếp hàng", "sếp hàng", "xế hàng"], "answer": "xếp hàng"}, {"type": "word", "title": "Sắp xếp", "visual": "sạch sẽ, / của, / lớp học, / luôn, / chúng em", "options": ["Lớp học của chúng em luôn sạch sẽ.", "Chúng em luôn sạch sẽ của lớp học."], "answer": "Lớp học của chúng em luôn sạch sẽ."}, {"type": "word", "title": "Điền s/x", "visual": "Cái ghế ...inh ...inh", "options": ["xinh xinh", "sinh sinh", "chinh chinh"], "answer": "xinh xinh"}, {"type": "word", "title": "Điền từ", "visual": "Ngày ... thật là vui.", "options": ["khai trường", "âu yếm", "buổi mai"], "answer": "khai trường"}, {"type": "word", "title": "Điền oai/oay", "visual": "Lan x... một vòng.", "options": ["oay", "oai", "ay"], "answer": "oay"}, {"type": "word", "title": "Điền uy/ui", "visual": "Mỗi ngày đến trường là một ngày v...", "options": ["ui", "uy", "ơi"], "answer": "ui"}, {"type": "word", "title": "Vần", "visual": "Em tự cài kh... áo.", "options": ["uy", "ui", "i"], "answer": "uy"}], "24": [{"type": "word", "title": "Điền tr/ch", "visual": "...ang vở", "options": ["tr", "ch", "th"], "answer": "tr"}, {"type": "word", "title": "Điền tr/ch", "visual": "giờ ra ...ơi", "options": ["ch", "tr", "x"], "answer": "ch"}, {"type": "word", "title": "Ghép câu", "visual": "Tiếng ve râm ran ...", "options": ["báo hiệu mùa hè đến.", "có rất nhiều sách.", "trên bầu trời."], "answer": "báo hiệu mùa hè đến."}, {"type": "word", "title": "Ghép câu", "visual": "Thư viện trường em ...", "options": ["có rất nhiều sách", "đá cầu dưới sân.", "kêu râm ran."], "answer": "có rất nhiều sách"}, {"type": "word", "title": "Câu đố", "visual": "Thân em trắng muốt... viết lên bảng là cái gì?", "options": ["Viên phấn", "Cái bảng", "Cái bút"], "answer": "Viên phấn"}, {"type": "word", "title": "Chính tả", "visual": "Chúng em (sếp hàng / xếp hàng)", "options": ["xếp hàng", "sếp hàng", "xếp hằng"], "answer": "xếp hàng"}, {"type": "word", "title": "Chính tả", "visual": "ổn định (trỗ ngồi / chỗ ngồi)", "options": ["chỗ ngồi", "trỗ ngồi", "chỗ ngòi"], "answer": "chỗ ngồi"}, {"type": "word", "title": "Sắp xếp", "visual": "xanh rợp, / sân, / bóng cây, / trường em", "options": ["Sân trường em xanh rợp bóng cây.", "Bóng cây xanh rợp sân trường em."], "answer": "Sân trường em xanh rợp bóng cây."}, {"type": "word", "title": "Thơ", "visual": "Cửa sổ là chiếc túi / Che chắn ngọn gió ...", "options": ["đông", "xuân", "hè"], "answer": "đông"}, {"type": "word", "title": "Từ vựng", "visual": "Điền vần (uôi/ươi): nải ch...", "options": ["uôi", "ươi", "ui"], "answer": "uôi"}], "25": [{"type": "word", "title": "Đọc hiểu", "visual": "Bạn nhỏ chào những ai?", "options": ["Mẹ, bà, ông", "Chỉ chào mẹ", "Chào anh"], "answer": "Mẹ, bà, ông"}, {"type": "word", "title": "Đọc hiểu", "visual": "Lời chào có ích như thế nào?", "options": ["Làm mát ruột cả nhà", "Được ăn kẹo", "Giúp học giỏi"], "answer": "Làm mát ruột cả nhà"}, {"type": "word", "title": "Chính tả", "visual": "Chọn từ ĐÚNG:", "options": ["rửa tay", "dửa tay", "rữa tay"], "answer": "rửa tay"}, {"type": "word", "title": "Chính tả", "visual": "Chọn từ ĐÚNG:", "options": ["lễ phép", "nễ phép", "lễ phep"], "answer": "lễ phép"}, {"type": "word", "title": "Sắp xếp", "visual": "nhớ, / tay, / trước, / em, / rửa, / ăn, / khi", "options": ["Em nhớ rửa tay trước khi ăn.", "Khi ăn em nhớ rửa tay trước."], "answer": "Em nhớ rửa tay trước khi ăn."}, {"type": "word", "title": "Câu đố", "visual": "Cái gì xát lên bàn tay để rửa?", "options": ["Xà phòng", "Khăn mặt", "Nước"], "answer": "Xà phòng"}, {"type": "word", "title": "Điền từ", "visual": "Em nhớ không được ... cho người lạ.", "options": ["mở cửa", "rửa tay", "vi trùng"], "answer": "mở cửa"}, {"type": "word", "title": "Điền tr/ch", "visual": "kể ...uyện", "options": ["ch", "tr", "th"], "answer": "ch"}, {"type": "word", "title": "Thơ", "visual": "Đừng trách kẹo ngọt / Tại ... đó thôi!", "options": ["mình", "kẹo", "bạn"], "answer": "mình"}, {"type": "word", "title": "Từ vựng", "visual": "Kẹo ngọt làm răng bị ...", "options": ["sún", "trắng", "sạch"], "answer": "sún"}], "26": [{"type": "word", "title": "Điền l/n", "visual": "...ạc đường", "options": ["l", "n", "m"], "answer": "l"}, {"type": "word", "title": "Điền l/n", "visual": "cỏ ...on", "options": ["n", "l", "m"], "answer": "n"}, {"type": "word", "title": "Ghép câu", "visual": "Người đi bộ phải ...", "options": ["đi trên lề đường, hè phố.", "đóng cửa cẩn thận.", "đi dưới lòng đường."], "answer": "đi trên lề đường, hè phố."}, {"type": "word", "title": "Ghép câu", "visual": "Do mải chơi nên ...", "options": ["Gà con bị lạc đường.", "Nam thích đi công viên.", "đèn giao thông."], "answer": "Gà con bị lạc đường."}, {"type": "word", "title": "Điền iêng/iên", "visual": "Đàn k... chăm chỉ", "options": ["iến", "iếng", "iêng"], "answer": "iến"}, {"type": "word", "title": "Điền oanh/anh", "visual": "Em bé kh... tay", "options": ["oanh", "anh", "ăng"], "answer": "oanh"}, {"type": "word", "title": "Chính tả", "visual": "Người và (se / xe) cộ", "options": ["xe", "se", "sê"], "answer": "xe"}, {"type": "word", "title": "Sắp xếp", "visual": "giúp cho, / đi lại, / mọi người, / đèn giao thông, / an toàn", "options": ["Đèn giao thông giúp cho mọi người đi lại an toàn.", "Mọi người đi lại an toàn giúp cho đèn giao thông."], "answer": "Đèn giao thông giúp cho mọi người đi lại an toàn."}, {"type": "word", "title": "Điền từ", "visual": "Biển báo ... giao thông.", "options": ["chỉ dẫn", "mở cửa", "lạc đường"], "answer": "chỉ dẫn"}, {"type": "word", "title": "Từ vựng", "visual": "Gà con chạy ...", "options": ["lon ton", "lạch bạch", "nhanh nhẹn"], "answer": "lon ton"}], "27": [{"type": "word", "title": "Đọc hiểu", "visual": "Gà con và Vịt con ra vườn làm gì?", "options": ["tìm giun dế", "tắm nắng", "vui chơi"], "answer": "tìm giun dế"}, {"type": "word", "title": "Đọc hiểu", "visual": "Chuyện gì xảy ra với Gà con?", "options": ["Cáo nhảy ra định vồ Gà.", "Vịt không chơi với gà.", "Gà bị ốm."], "answer": "Cáo nhảy ra định vồ Gà."}, {"type": "word", "title": "Chính tả", "visual": "(Lước / Nước) chảy róc rách", "options": ["Nước", "Lước", "Nướt"], "answer": "Nước"}, {"type": "word", "title": "Sắp xếp", "visual": "trong, / cần, / giúp đỡ, / bạn bè, / nhau, / hoạn nạn", "options": ["Bạn bè cần giúp đỡ nhau trong hoạn nạn.", "Trong hoạn nạn giúp đỡ nhau cần bạn bè."], "answer": "Bạn bè cần giúp đỡ nhau trong hoạn nạn."}, {"type": "word", "title": "Điền từ", "visual": "Người ... là người sẵn sàng giúp đỡ người khác.", "options": ["tốt bụng", "cảm ơn", "nhanh"], "answer": "tốt bụng"}, {"type": "word", "title": "Điền r/gi", "visual": "Bầu ơi thương lấy bí cùng / Tuy ...ằng khác giống", "options": ["r", "gi", "d"], "answer": "r"}, {"type": "word", "title": "Điền s/x", "visual": "Nắng chiếu ...uyên qua cửa", "options": ["x", "s", "ch"], "answer": "x"}, {"type": "word", "title": "Thơ", "visual": "Đừng hái hoa tươi / Hoa yêu mọi người / Nên hoa kết...", "options": ["trái", "quả", "hạt"], "answer": "trái"}, {"type": "word", "title": "Từ vựng", "visual": "Bạn bè thân ...", "options": ["thiết", "thích", "tiết"], "answer": "thiết"}, {"type": "word", "title": "Từ vựng", "visual": "Gà con thoát ...", "options": ["nạn", "lạn", "bạn"], "answer": "nạn"}], "28": [{"type": "word", "title": "Điền ai/ay", "visual": "ch... trốn", "options": ["ạy", "ại", "ấy"], "answer": "ạy"}, {"type": "word", "title": "Điền iên/uyên", "visual": "nàng t...", "options": ["iên", "uyên", "iêng"], "answer": "iên"}, {"type": "word", "title": "Ghép câu", "visual": "Chú bé chăn cừu ...", "options": ["giả vờ kêu Sói! Sói!", "làm việc chăm chỉ.", "giúp đỡ bạn bè."], "answer": "giả vờ kêu Sói! Sói!"}, {"type": "word", "title": "Ghép câu", "visual": "Các bác nông dân ...", "options": ["đang làm việc chăm chỉ.", "có đám cháy.", "kêu Sói!"], "answer": "đang làm việc chăm chỉ."}, {"type": "word", "title": "Câu đố", "visual": "Con gì bắt chuột rất tài?", "options": ["Con mèo", "Con chó", "Con chim"], "answer": "Con mèo"}, {"type": "word", "title": "Điền từ", "visual": "Chăm tưới nước cho cây sẽ giúp cây ...", "options": ["xanh tốt", "màu vàng", "rụng lá"], "answer": "xanh tốt"}, {"type": "word", "title": "Sắp xếp", "visual": "vui mừng, / học trò, / khi thấy, / tiến bộ, / cô giáo", "options": ["Cô giáo vui mừng khi thấy học trò tiến bộ.", "Học trò tiến bộ vui mừng khi thấy cô giáo."], "answer": "Cô giáo vui mừng khi thấy học trò tiến bộ."}, {"type": "word", "title": "Ý nghĩa truyện", "visual": "Kiến và chim bồ câu khuyên ta điều gì?", "options": ["Nên giúp đỡ người khác.", "Không nên nói dối.", "Hãy nói yêu thương."], "answer": "Nên giúp đỡ người khác."}, {"type": "word", "title": "Ý nghĩa truyện", "visual": "Chú bé chăn cừu khuyên ta điều gì?", "options": ["Không nên nói dối.", "Nên giúp đỡ người khác.", "Hãy vui vẻ."], "answer": "Không nên nói dối."}, {"type": "word", "title": "Thơ", "visual": "Ngọn tre cong gọng vó / Kéo mặt trời lên ...", "options": ["cao", "thấp", "núi"], "answer": "cao"}], "29": [{"type": "word", "title": "Đọc hiểu", "visual": "Cô Mây bay đi chơi ở đâu?", "options": ["biển cả, đồng quê", "chỉ ở đồng quê", "vũ trụ"], "answer": "biển cả, đồng quê"}, {"type": "word", "title": "Chính tả", "visual": "Sau (chận / trận) mưa rào", "options": ["trận", "chận", "trặng"], "answer": "trận"}, {"type": "word", "title": "Sắp xếp", "visual": "mấy, / cất tiếng, / chú, / líu lo, / chim sơn ca, / hót", "options": ["Mấy chú chim sơn ca cất tiếng hót líu lo.", "Líu lo chim sơn ca hót cất tiếng mấy chú."], "answer": "Mấy chú chim sơn ca cất tiếng hót líu lo."}, {"type": "word", "title": "Điền từ", "visual": "Những con tàu lớn đi qua các ...", "options": ["đại dương", "thời tiết", "bay"], "answer": "đại dương"}, {"type": "word", "title": "Điền từ", "visual": "Con ong cần ... để làm mật.", "options": ["hoa", "đại dương", "cỏ"], "answer": "hoa"}, {"type": "word", "title": "Điền r/d/gi", "visual": "hung ...ữ", "options": ["d", "gi", "r"], "answer": "d"}, {"type": "word", "title": "Điền l/n", "visual": "Mặt trời ...ó ra", "options": ["l", "n", "m"], "answer": "l"}, {"type": "word", "title": "Hiểu câu", "visual": "Ai cũng bận công này việc...", "options": ["khác", "kia", "nọ"], "answer": "khác"}, {"type": "word", "title": "Cầu vồng", "visual": "Cầu vồng có mấy màu?", "options": ["7 màu", "5 màu", "6 màu"], "answer": "7 màu"}, {"type": "word", "title": "Đọc hiểu", "visual": "Cô Mây mặc áo màu gì?", "options": ["Trắng, xanh biếc, hồng tươi", "Chỉ màu trắng", "Xanh và đỏ"], "answer": "Trắng, xanh biếc, hồng tươi"}], "30": [{"type": "word", "title": "Điền từ", "visual": "Cây xanh vừa làm đẹp đường phố vừa mang lại ...", "options": ["bóng mát", "trái đất", "sạch hơn"], "answer": "bóng mát"}, {"type": "word", "title": "Điền tr/ch", "visual": "...ồi non", "options": ["ch", "tr", "th"], "answer": "ch"}, {"type": "word", "title": "Điền tr/ch", "visual": "...ồng trọt", "options": ["tr", "ch", "s"], "answer": "tr"}, {"type": "word", "title": "Ghép câu", "visual": "Tập thể dục hàng ngày ...", "options": ["giúp cơ thể dẻo dai.", "như một mái tóc.", "múa đẹp tuyệt vời."], "answer": "giúp cơ thể dẻo dai."}, {"type": "word", "title": "Ghép câu", "visual": "Cô bé nhoẻn miệng cười ...", "options": ["khi thấy anh đi học về.", "múa đẹp tuyệt vời.", "cơ thể dẻo dai."], "answer": "khi thấy anh đi học về."}, {"type": "word", "title": "Câu đố", "visual": "Cây gì qua sông qua suối chẳng ướt chân?", "options": ["Cây cầu", "Cây cau", "Cây chuối"], "answer": "Cây cầu"}, {"type": "word", "title": "Điền từ", "visual": "Lông hổ ... có vằn đen.", "options": ["màu vàng", "xanh tốt", "trắng tinh"], "answer": "màu vàng"}, {"type": "word", "title": "Sắp xếp", "visual": "là, / trái đất, / cây xanh, / của, / lá phổi xanh", "options": ["Cây xanh là lá phổi xanh của trái đất.", "Lá phổi xanh của trái đất là cây xanh."], "answer": "Cây xanh là lá phổi xanh của trái đất."}, {"type": "word", "title": "Thơ", "visual": "Hoa yêu mọi người / Nên hoa kết...", "options": ["trái", "trời", "hạt"], "answer": "trái"}, {"type": "word", "title": "Từ vựng", "visual": "Cành liễu rủ lá ...", "options": ["mềm mại", "cứng cáp", "xanh ngắt"], "answer": "mềm mại"}], "31": [{"type": "word", "title": "Đọc hiểu", "visual": "Âm thanh gì làm bạn nhỏ tỉnh giấc?", "options": ["Tiếng chim hót véo von", "Tiếng gà", "Tiếng gió"], "answer": "Tiếng chim hót véo von"}, {"type": "word", "title": "Đọc hiểu", "visual": "Cảnh vật tả vào buổi nào?", "options": ["Sáng sớm", "Chiều tối", "Giữa trưa"], "answer": "Sáng sớm"}, {"type": "word", "title": "Chính tả", "visual": "Những tia (lắng / nắng) rực rỡ", "options": ["nắng", "lắng", "nắngs"], "answer": "nắng"}, {"type": "word", "title": "Sắp xếp", "visual": "bạn nhỏ, / gọi, / học bài, / chú gà trống, / dậy", "options": ["Chú gà trống gọi bạn nhỏ dậy học bài.", "Dậy học bài gọi bạn nhỏ chú gà trống."], "answer": "Chú gà trống gọi bạn nhỏ dậy học bài."}, {"type": "word", "title": "Điền từ", "visual": "Tiếng ... của gà trống gọi mặt trời.", "options": ["gáy", "hót", "kêu"], "answer": "gáy"}, {"type": "word", "title": "Điền s/x", "visual": "cửa ...ổ", "options": ["s", "x", "ch"], "answer": "s"}, {"type": "word", "title": "Điền s/x", "visual": "mùa ...uân", "options": ["x", "s", "tr"], "answer": "x"}, {"type": "word", "title": "Điền l/n", "visual": "Trăng ...on đầu tháng", "options": ["n", "l", "m"], "answer": "n"}, {"type": "word", "title": "Hiểu đoạn", "visual": "Không khí buổi sớm mai rất ...", "options": ["trong lành", "ồn ào", "bụi bặm"], "answer": "trong lành"}, {"type": "word", "title": "Từ vựng", "visual": "Tiếng chim hót ...", "options": ["véo von", "róc rách", "ào ào"], "answer": "véo von"}], "32": [{"type": "word", "title": "Điền từ", "visual": "Xuân sang, ... bay về.", "options": ["đàn cò trắng", "lạnh buốt", "áo ấm"], "answer": "đàn cò trắng"}, {"type": "word", "title": "Điền từ", "visual": "Sớm mùa đông, cơn gió ... ùa về.", "options": ["lạnh buốt", "ao hồ", "ấm áp"], "answer": "lạnh buốt"}, {"type": "word", "title": "Điền ong/ông", "visual": "d... sông", "options": ["òng", "ồng", "oong"], "answer": "òng"}, {"type": "word", "title": "Điền anh/ăn", "visual": "Trời l... bé đắp ch...", "options": ["ạnh / ăn", "ặn / anh", "ãnh / ăng"], "answer": "ạnh / ăn"}, {"type": "word", "title": "Ghép câu", "visual": "Tia chớp loé sáng ...", "options": ["trên bầu trời.", "nắng chói chang.", "trên cành cây."], "answer": "trên bầu trời."}, {"type": "word", "title": "Câu đố", "visual": "Hoa gì chỉ nở mùa hè đỏ rực cây?", "options": ["Hoa phượng", "Hoa mai", "Hoa cúc"], "answer": "Hoa phượng"}, {"type": "word", "title": "Sắp xếp", "visual": "đỏ rực, / dưới sân trường, / nở, / hàng, / cây phượng", "options": ["Hàng cây phượng nở đỏ rực dưới sân trường.", "Nở đỏ rực hàng cây phượng dưới sân trường."], "answer": "Hàng cây phượng nở đỏ rực dưới sân trường."}, {"type": "word", "title": "Thơ", "visual": "Mẹ bảo trăng như lưỡi...", "options": ["liềm", "câu", "dao"], "answer": "liềm"}, {"type": "word", "title": "Từ vựng", "visual": "Tiết trời ... nóng bức, oi ả.", "options": ["mùa hè", "mùa đông", "mùa thu"], "answer": "mùa hè"}, {"type": "word", "title": "Đọc hiểu", "visual": "Mây trắng trôi trên bầu trời ...", "options": ["trong xanh", "đen xì", "xám ngắt"], "answer": "trong xanh"}], "33": [{"type": "word", "title": "Đọc hiểu", "visual": "Bác đưa thư trao cho Minh cái gì?", "options": ["Một bức thư", "Một gói quà", "Tấm thiệp"], "answer": "Một bức thư"}, {"type": "word", "title": "Đọc hiểu", "visual": "Nhận được thư, Minh muốn làm gì?", "options": ["Chạy vào khoe mẹ", "Mở ra đọc", "Cất đi"], "answer": "Chạy vào khoe mẹ"}, {"type": "word", "title": "Đọc hiểu", "visual": "Minh thấy bác đưa thư như thế nào?", "options": ["Mồ hôi nhễ nhại", "Đang mỉm cười", "Đau chân"], "answer": "Mồ hôi nhễ nhại"}, {"type": "word", "title": "Đọc hiểu", "visual": "Minh đã làm gì cho bác đưa thư?", "options": ["Rót nước mời bác uống", "Quạt cho bác", "Không làm gì"], "answer": "Rót nước mời bác uống"}, {"type": "word", "title": "Chính tả", "visual": "Người lính (cíu / cứu) hỏa", "options": ["cứu", "cíu", "kiếu"], "answer": "cứu"}, {"type": "word", "title": "Sắp xếp", "visual": "làm, / ước mơ, / em, / được, / lính cứu hoả, / lớn lên", "options": ["Lớn lên em ước mơ được làm lính cứu hoả.", "Em ước mơ lớn lên làm được lính cứu hoả."], "answer": "Lớn lên em ước mơ được làm lính cứu hoả."}, {"type": "word", "title": "Điền từ", "visual": "Ruộng lúa chín như một ... khổng lồ.", "options": ["tấm thảm vàng", "y tá", "biển cả"], "answer": "tấm thảm vàng"}, {"type": "word", "title": "Câu đố", "visual": "Đứng ngã ba, chỉ lối xe đi. Là nghề gì?", "options": ["Cảnh sát giao thông", "Bác sĩ", "Giáo viên"], "answer": "Cảnh sát giao thông"}, {"type": "word", "title": "Từ vựng", "visual": "Minh ... quýnh.", "options": ["mừng", "vui", "hớn"], "answer": "mừng"}, {"type": "word", "title": "Cách ứng xử", "visual": "Mời nước người lớn phải bưng bằng ...", "options": ["hai tay", "một tay", "một ngón"], "answer": "hai tay"}], "34": [{"type": "word", "title": "Điền từ", "visual": "Đường lên Sa Pa quanh co, ...", "options": ["uốn lượn", "bãi biển", "nổi tiếng"], "answer": "uốn lượn"}, {"type": "word", "title": "Điền từ", "visual": "Trời nóng, ... đông nghịt người.", "options": ["bãi biển", "uốn lượn", "thành phố"], "answer": "bãi biển"}, {"type": "word", "title": "Điền ang/anh", "visual": "lũy tre x...", "options": ["anh", "ang", "am"], "answer": "anh"}, {"type": "word", "title": "Điền ang/anh", "visual": "uốn qu... xóm", "options": ["anh", "ang", "am"], "answer": "anh"}, {"type": "word", "title": "Ghép câu", "visual": "Vịnh Hạ Long là một bờ vịnh ...", "options": ["gồm nhiều đảo kì vĩ.", "như chiếc gương.", "bơi giỏi nhất."], "answer": "gồm nhiều đảo kì vĩ."}, {"type": "word", "title": "Ghép câu", "visual": "Hồ Gươm như ...", "options": ["chiếc gương bầu dục.", "những cánh đồng.", "nhiều hang động."], "answer": "chiếc gương bầu dục."}, {"type": "word", "title": "Câu đố", "visual": "Thủ đô nước Việt có Hồ Gươm, là nơi nào?", "options": ["Hà Nội", "Huế", "TP HCM"], "answer": "Hà Nội"}, {"type": "word", "title": "Sắp xếp", "visual": "lướt sóng, / anh Nam, / nhìn, / mải mê, / An", "options": ["An mải mê nhìn anh Nam lướt sóng.", "Anh Nam mải mê nhìn An lướt sóng."], "answer": "An mải mê nhìn anh Nam lướt sóng."}, {"type": "word", "title": "Thơ", "visual": "Bao nhiêu cơn sóng / Ùa chạy vào ...", "options": ["bờ", "cát", "biển"], "answer": "bờ"}, {"type": "word", "title": "Hiểu thơ", "visual": "Sóng phải quay lại / Ngôi nhà ...", "options": ["biển khơi", "hồ gươm", "sông hồng"], "answer": "biển khơi"}], "35": [{"type": "word", "title": "Đọc hiểu", "visual": "Bài văn tả cây gì?", "options": ["Cây mít", "Cây bưởi", "Cây nhãn"], "answer": "Cây mít"}, {"type": "word", "title": "Đọc hiểu", "visual": "Lá mít có đặc điểm gì?", "options": ["Tròn dày, màu xanh đậm", "Nhỏ xíu", "Mỏng manh, màu nhạt"], "answer": "Tròn dày, màu xanh đậm"}, {"type": "word", "title": "Đọc hiểu", "visual": "Quả mít lớn vào mùa nào?", "options": ["Mùa hè", "Mùa đông", "Mùa xuân"], "answer": "Mùa hè"}, {"type": "word", "title": "Điền từ", "visual": "Mùa xuân, cây cối đâm ...", "options": ["chồi", "hoa", "quả"], "answer": "chồi"}, {"type": "word", "title": "Sắp xếp", "visual": "nhảy nhót, / những, / trên, / sơn ca, / sườn đồi, / con", "options": ["Những con sơn ca nhảy nhót trên sườn đồi.", "Sơn ca những con trên sườn đồi nhảy nhót."], "answer": "Những con sơn ca nhảy nhót trên sườn đồi."}, {"type": "word", "title": "Sắp xếp", "visual": "cảm ơn, / cô giáo, / dạy, / nhiều điều, / thú vị", "options": ["Cảm ơn cô giáo dạy nhiều điều thú vị.", "Cô giáo cảm ơn dạy nhiều điều thú vị."], "answer": "Cảm ơn cô giáo dạy nhiều điều thú vị."}, {"type": "word", "title": "Điền từ", "visual": "Cánh cò bay lả ...", "options": ["rập rờn", "Trường Sơn", "mênh mông"], "answer": "rập rờn"}, {"type": "word", "title": "Câu đố", "visual": "Hai đầu, một mặt, bốn chân. Học trò ở lớp. Là gì?", "options": ["Cái bàn", "Cái ghế", "Cái bảng"], "answer": "Cái bàn"}, {"type": "word", "title": "Câu đố", "visual": "Mặc áo xanh đen, bạn với phấn trắng. Là gì?", "options": ["Cái bảng", "Quyển vở", "Cái bút"], "answer": "Cái bảng"}, {"type": "word", "title": "Đọc hiểu", "visual": "Bổ mít ra, mít vàng như màu ...", "options": ["nghệ", "cam", "nắng"], "answer": "nghệ"}]}};
+
+const $ = id => document.getElementById(id);
+
+let st = {
+  name: "", cls: "", subject: null, week: null, i: 0, score: 0, done: [],
+  results: { math: {}, tv: {} }
+};
+
+const WEEKS = Array.from({length: 17}, (_, i) => i + 19);
+
+let audioCtx = null;
+function initAudio() {
+  if (audioCtx) return;
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    gain.gain.value = 0;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(0);
+    osc.stop(0.01);
+  } catch (e) { console.log("Web Audio API not supported"); }
+}
+
+function tone(freq, dur = 0.22, type = "sine", vol = 0.15) {
+  if (!audioCtx) return;
+  try {
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur + 0.02);
+  } catch (e) {}
+}
+function soundGood() { tone(880, 0.25, "sine", 0.2); tone(1100, 0.3, "sine", 0.2); }
+function soundBad() { tone(230, 0.3, "triangle", 0.15); }
+function applause() {
+  for(let i=0; i<15; i++) setTimeout(() => tone(500 + Math.random()*700, 0.1, "triangle", 0.08), i*80);
+}
+
+function show(id) {
+  ["startScreen", "menuScreen", "quizScreen", "resultScreen"].forEach(x => $(x).classList.toggle("on", x === id));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toast(s) {
+  const old = document.getElementById("toast"); if (old) old.remove();
+  const d = document.createElement("div"); d.id = "toast"; d.textContent = s;
+  d.style.cssText = "position:fixed; z-index:999; top:20%; left:50%; transform:translateX(-50%); background:#dc2626; color:#fff; padding:12px 20px; border-radius:12px; font-weight:900; text-align:center; max-width:90%; box-shadow:0 10px 20px rgba(0,0,0,0.3); border:2px solid #fff;";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2000);
+}
+
+function subjectName(s) { return s === "math" ? "TOÁN" : "TIẾNG VIỆT"; }
+
+function renderWeekGrid() {
+  const mGrid = $("mathGrid");
+  const tGrid = $("tvGrid");
+  mGrid.innerHTML = ""; tGrid.innerHTML = "";
+  
+  WEEKS.forEach(w => {
+    const mBtn = document.createElement("button");
+    mBtn.className = "weekBtn" + (st.results.math[w] !== undefined ? " completed" : "");
+    mBtn.textContent = `TUẦN ${w}`;
+    mBtn.onclick = () => startQuiz("math", w.toString());
+    mGrid.appendChild(mBtn);
+
+    const tBtn = document.createElement("button");
+    tBtn.className = "weekBtn" + (st.results.tv[w] !== undefined ? " completed" : "");
+    tBtn.textContent = `TUẦN ${w}`;
+    tBtn.onclick = () => startQuiz("tv", w.toString());
+    tGrid.appendChild(tBtn);
+  });
+}
+
+function refreshMenu() {
+  $("menuStudent").textContent = `${st.name} • Lớp ${st.cls}`;
+  renderWeekGrid();
+}
+
+function startQuiz(subject, week) {
+  st.subject = subject; st.week = week; st.i = 0; st.score = 0; 
+  st.done = Array(DATA[subject][week].length).fill(false);
+  $("who").textContent = `${st.name} • Lớp ${st.cls}`;
+  $("subjectTag").textContent = `${subjectName(subject)} - TUẦN ${week}`;
+  show("quizScreen"); render();
+}
+
+function renderVisual(q) {
+  if (q.type === "count") return `<div class="visual" style="flex-wrap:wrap; gap:5px; justify-content:center;">${Array.from({length:q.count},()=>`<span class="emo">${q.emoji}</span>`).join("")}</div>`;
+  if (q.type === "eq") return `<div class="visual"><div class="equation">${q.visual}</div></div>`;
+  return `<div class="visual"><div class="bigText">${q.visual}</div></div>`;
+}
+
+function render() {
+  const Q = DATA[st.subject][st.week], q = Q[st.i];
+  $("pt").textContent = `Câu ${st.i + 1}/${Q.length}`;
+  $("pb").style.width = `${(st.i + 1) / Q.length * 100}%`;
+  
+  const isShortOpts = q.options.every(o => o.length <= 2);
+  const gridClass = isShortOpts ? "opts grid-3" : "opts";
+
+  $("host").innerHTML = `<div class="qcard">
+    <div style="text-align:center;"><div class="qnum">Câu ${st.i + 1}</div></div>
+    <div class="qtitle">${q.title}</div>
+    ${renderVisual(q)}
+    <div class="${gridClass}">${q.options.map((x, idx) => `<button class="opt" data-i="${idx}">${x}</button>`).join("")}</div>
+    <div id="feed" class="feed"></div>
+    <div id="sub"></div>
+  </div>`;
+  
+  document.querySelectorAll(".opt").forEach(b => {
+    b.onclick = () => answer(b, +b.dataset.i);
+  });
+}
+
+function answer(btn, j) {
+  if (st.done[st.i]) return;
+  const Q = DATA[st.subject][st.week], q = Q[st.i], ok = (q.options[j] === q.answer);
+  st.done[st.i] = true; 
+  if (ok) st.score++;
+  
+  btn.classList.add(ok ? "correct" : "wrong");
+  document.querySelectorAll(".opt").forEach(x => {
+    x.classList.add("locked");
+    if(x.textContent === q.answer) x.classList.add("correct");
+  });
+  
+  const f = $("feed");
+  f.className = "feed show " + (ok ? "ok" : "bad");
+  f.innerHTML = ok ? "🎉 Cô Ngân khen em! Chính xác!" : "💪 Sai rồi. Cố lên em nhé!";
+  
+  ok ? soundGood() : soundBad();
+  
+  if (st.i < Q.length - 1) {
+    setTimeout(() => { st.i++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }, 1500);
+  } else {
+    setTimeout(() => {
+      $("sub").innerHTML = '<button id="submit" class="btn submit">XEM ĐIỂM NGAY</button>';
+      $("submit").onclick = result;
+    }, 800);
+  }
+}
+
+function result() {
+  const s = st.score;
+  const total = DATA[st.subject][st.week].length;
+  st.results[st.subject][st.week] = s; 
+  
+  $("rs").textContent = `${st.name} - Lớp ${st.cls}`;
+  $("score").textContent = `${s}/${total}`;
+  $("wb").textContent = `Tuần ${st.week} - ${subjectName(st.subject)}`; 
+  
+  if (s >= (total * 0.9)) {
+    $("ri").textContent = "🏆"; $("rt").textContent = "XUẤT SẮC!";
+    $("msg").textContent = "Cô Ngân rất tự hào về em!";
+    show("resultScreen"); setTimeout(() => { fireworks(); applause(); }, 300);
+  } else if (s >= (total * 0.5)) {
+    $("ri").textContent = "⭐"; $("rt").textContent = "HOÀN THÀNH!";
+    $("msg").textContent = "Em đã làm rất tốt. Cố gắng đạt điểm tối đa nhé!";
+    show("resultScreen");
+  } else {
+    $("ri").textContent = "💪"; $("rt").textContent = "CẦN CỐ GẮNG!";
+    $("msg").textContent = "Em làm lại bài này để nhớ bài hơn nhé!";
+    show("resultScreen");
+  }
+}
+
+$("go").onclick = () => {
+  const n = $("name").value.trim(), c = $("cls").value.trim();
+  if (!n) { toast("Em nhớ nhập Họ và tên nhé!"); return; }
+  if (!c) { toast("Em nhớ nhập Lớp nhé!"); return; }
+  
+  initAudio(); 
+  st.name = n; st.cls = c; 
+  refreshMenu(); show("menuScreen");
+};
+
+$("backMenu").onclick = () => { refreshMenu(); show("menuScreen"); };
+$("again").onclick = () => startQuiz(st.subject, st.week);
+
+function fireworks() {
+  const c = $("fw"), x = c.getContext("2d"), D = window.devicePixelRatio || 1;
+  c.width = window.innerWidth * D; c.height = window.innerHeight * D;
+  x.scale(D, D);
+  const P = [], C = ["#ff3b30", "#ffcc00", "#34c759", "#007aff", "#af52de", "#ff9500"];
+  function burst() {
+    let ox = window.innerWidth * (0.2 + Math.random() * 0.6);
+    let oy = window.innerHeight * (0.2 + Math.random() * 0.4);
+    for (let i = 0; i < 45; i++) {
+      let a = Math.random() * 6.28, s = 2 + Math.random() * 5;
+      P.push({ x: ox, y: oy, vx: Math.cos(a)*s, vy: Math.sin(a)*s, l: 60 + Math.random()*20, c: C[i % C.length] });
+    }
+  }
+  for (let b = 0; b < 6; b++) setTimeout(burst, b * 300);
+  
+  let f = 0;
+  function tick() {
+    x.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    P.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.l--;
+      x.globalAlpha = Math.max(0, p.l / 80);
+      x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 3, 0, 6.28); x.fill();
+    });
+    for (let i = P.length - 1; i >= 0; i--) if (P[i].l <= 0) P.splice(i, 1);
+    x.globalAlpha = 1;
+    if (f++ < 250 || P.length) requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+})();
+</script>
+</body>
+</html>
