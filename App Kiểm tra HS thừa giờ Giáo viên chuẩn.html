@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Kiểm tra thừa giờ Giáo viên</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --xanh-bien:#0a3d62;
+  --xanh-bien-dam:#072a47;
+  --xanh-da-troi:#1565c0;
+  --xanh-nhat:#eaf2fb;
+  --do:#d62828;
+  --do-nhat:#fdecea;
+  --vang:#f4c542;
+  --xanh-dam:#0f4c5c;
+  --trang:#ffffff;
+  --xam-vien:#c9d8e8;
+  --xanh-luc:#1b8a5a;
+  --xanh-luc-nhat:#e8f7ef;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:linear-gradient(180deg,var(--xanh-bien) 0%, var(--xanh-bien-dam) 100%);
+  color:#1a1a1a;
+  min-height:100vh;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 18px 60px;}
+header{
+  text-align:center;
+  color:var(--trang);
+  padding:18px 0 26px;
+}
+header h1{
+  margin:0 0 6px;
+  font-size:28px;
+  letter-spacing:.3px;
+}
+header h1 span{color:var(--vang);}
+header p{margin:0;color:#cfe0f2;font-size:14px;}
+
+.panel{
+  background:var(--trang);
+  border-radius:10px;
+  padding:20px 22px;
+  margin-bottom:18px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.panel h2{
+  margin:0 0 14px;
+  font-size:17px;
+  color:var(--xanh-bien);
+  border-left:5px solid var(--do);
+  padding-left:10px;
+}
+.upload-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+@media (max-width:880px){.upload-grid{grid-template-columns:1fr;}}
+.upload-box{
+  border:2px dashed var(--xanh-da-troi);
+  border-radius:8px;
+  padding:16px;
+  background:var(--xanh-nhat);
+  text-align:center;
+  position:relative;
+}
+.upload-box.ok{border-color:var(--xanh-luc);background:var(--xanh-luc-nhat);}
+.upload-box .tag{
+  display:inline-block;
+  background:var(--xanh-bien);
+  color:var(--trang);
+  font-size:11px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:4px;
+  margin-bottom:8px;
+}
+.upload-box p.desc{font-size:12.5px;color:#456;margin:6px 0 10px;line-height:1.5;}
+.upload-box input[type=file]{display:none;}
+.btn-chon{
+  display:inline-block;
+  background:var(--xanh-da-troi);
+  color:var(--trang);
+  padding:7px 14px;
+  border-radius:6px;
+  font-size:13px;
+  cursor:pointer;
+  font-weight:600;
+  border:none;
+}
+.btn-chon:hover{background:var(--xanh-bien);}
+.filelist{margin-top:10px;font-size:12px;color:var(--xanh-bien-dam);text-align:left;}
+.filelist div{
+  background:#fff;
+  border:1px solid var(--xam-vien);
+  border-radius:5px;
+  padding:4px 8px;
+  margin-bottom:4px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.filelist button{
+  background:none;border:none;color:var(--do);cursor:pointer;font-weight:700;font-size:13px;
+}
+.controls-row{
+  display:flex;
+  gap:14px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+select{
+  padding:8px 10px;
+  border:1.5px solid var(--xanh-da-troi);
+  border-radius:6px;
+  font-size:14px;
+  color:var(--xanh-bien-dam);
+  background:#fff;
+}
+.btn-run{
+  background:var(--do);
+  color:#fff;
+  border:none;
+  padding:11px 26px;
+  font-size:15px;
+  font-weight:700;
+  border-radius:7px;
+  cursor:pointer;
+  letter-spacing:.3px;
+}
+.btn-run:hover{background:#a91f1f;}
+.btn-run:disabled{background:#aaa;cursor:not-allowed;}
+.status-line{font-size:13px;color:#555;margin-top:10px;min-height:18px;}
+.status-line.err{color:var(--do);font-weight:600;}
+
+/* Tóm tắt */
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin-bottom:6px;
+}
+@media (max-width:880px){.summary-grid{grid-template-columns:repeat(2,1fr);}}
+.sum-card{
+  border-radius:8px;
+  padding:14px;
+  text-align:center;
+  color:#fff;
+}
+.sum-card .num{font-size:26px;font-weight:800;}
+.sum-card .lbl{font-size:12px;opacity:.92;margin-top:2px;}
+.sum-card.tong{background:var(--xanh-bien);}
+.sum-card.khop{background:var(--xanh-luc);}
+.sum-card.lech{background:var(--do);}
+.sum-card.thieu{background:var(--vang);color:#3a2c00;}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{
+  background:var(--xanh-bien);
+  color:#fff;
+  padding:9px 8px;
+  text-align:center;
+  font-weight:600;
+  position:sticky;top:0;
+}
+tbody td{
+  padding:7px 8px;
+  border-bottom:1px solid #e3e9f0;
+  text-align:center;
+}
+tbody tr:nth-child(even){background:#f7fafd;}
+tbody tr.row-lech{background:var(--do-nhat) !important;}
+tbody tr.row-thieu{background:#fff8e6 !important;}
+td.ten{text-align:left;font-weight:600;color:var(--xanh-bien-dam);}
+td.tieuchi{text-align:left;color:#445;}
+.badge{
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:700;
+}
+.badge.ok{background:var(--xanh-luc-nhat);color:var(--xanh-luc);}
+.badge.bad{background:var(--do-nhat);color:var(--do);}
+.badge.miss{background:#fff3cd;color:#8a6d00;}
+.diff-val{font-weight:700;}
+.diff-val.bad{color:var(--do);}
+.diff-val.ok{color:var(--xanh-luc);}
+
+.legend{
+  display:flex;gap:18px;flex-wrap:wrap;
+  font-size:12.5px;color:#456;margin-bottom:14px;
+}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;}
+.dot.ok{background:var(--xanh-luc);}
+.dot.bad{background:var(--do);}
+.dot.miss{background:var(--vang);}
+
+.filter-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.filter-row label{font-size:13px;color:var(--xanh-bien-dam);font-weight:600;}
+.chk-only-lech{transform:scale(1.2);cursor:pointer;}
+
+.empty-note{
+  text-align:center;color:#7a8aa0;padding:30px 10px;font-size:14px;
+}
+.tab-bar{display:flex;gap:8px;margin-bottom:14px;}
+.tab-btn{
+  background:var(--xanh-nhat);
+  border:1.5px solid var(--xanh-da-troi);
+  color:var(--xanh-bien);
+  padding:8px 16px;
+  border-radius:6px 6px 0 0;
+  cursor:pointer;
+  font-size:13.5px;
+  font-weight:600;
+}
+.tab-btn.active{background:var(--xanh-bien);color:#fff;border-color:var(--xanh-bien);}
+.export-bar{display:flex;justify-content:flex-end;margin-top:10px;}
+.btn-export{
+  background:var(--xanh-dam);color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-weight:600;
+}
+.btn-export:hover{background:#0a3744;}
+footer{text-align:center;color:#bcd0e6;font-size:12px;padding:18px 0 4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>App Kiểm tra thừa giờ <span>Giáo viên</span></h1>
+  <p>Đối chiếu số tiết phân công &amp; thừa giờ giữa file gốc và các bản kê — Trường THCS Tháp Mười</p>
+</header>
+
+<div class="panel">
+  <h2>Bước 1 — Nạp dữ liệu</h2>
+  <div class="upload-grid">
+    <div class="upload-box" id="box-goc">
+      <span class="tag">FILE CHUẨN</span>
+      <p class="desc">Bảng phân công cán bộ giáo viên cả năm (file tham chiếu, có sheet HKI &amp; HKII)</p>
+      <label class="btn-chon">Chọn file
+        <input type="file" id="file-goc" accept=".xlsx,.xls">
+      </label>
+      <div class="filelist" id="list-goc"></div>
+    </div>
+    <div class="upload-box" id="box-to">
+      <span class="tag">FILE TỔNG HỢP TỔ</span>
+      <p class="desc">Bảng tổng hợp thừa giờ của tổ (có sheet HKI, HKII, TH Cả năm)</p>
+      <label class="btn-chon">Chọn file
+        <input type="file" id="file-to" accept=".xlsx,.xls">
+      </label>
+      <div class="filelist" id="list-to"></div>
+    </div>
+    <div class="upload-box" id="box-canhan">
+      <span class="tag">PHIẾU KÊ CÁ NHÂN</span>
+      <p class="desc">Phiếu kê giờ thừa cá nhân từng giáo viên (có thể chọn nhiều file cùng lúc)</p>
+      <label class="btn-chon">Chọn nhiều file
+        <input type="file" id="file-canhan" accept=".xlsx,.xls" multiple>
+      </label>
+      <div class="filelist" id="list-canhan"></div>
+    </div>
+  </div>
+
+  <div class="controls-row">
+    <label style="font-size:13px;color:var(--xanh-bien-dam);font-weight:600;">Tổ chuyên môn cần kiểm:</label>
+    <select id="sel-to">
+      <option value="">— Nạp file chuẩn trước —</option>
+    </select>
+    <button class="btn-run" id="btn-run" disabled>Đối chiếu ngay</button>
+  </div>
+  <div class="status-line" id="status-line"></div>
+</div>
+
+<div class="panel" id="panel-result" style="display:none;">
+  <h2>Bước 2 — Kết quả đối chiếu</h2>
+
+  <div class="summary-grid" id="summary-grid"></div>
+
+  <div class="tab-bar" id="tab-bar"></div>
+
+  <div class="legend">
+    <span><i class="dot ok"></i> Khớp</span>
+    <span><i class="dot bad"></i> Lệch số liệu</span>
+    <span><i class="dot miss"></i> Thiếu dữ liệu để đối chiếu</span>
+  </div>
+
+  <div class="filter-row">
+    <input type="checkbox" id="chk-only-lech" class="chk-only-lech">
+    <label for="chk-only-lech">Chỉ hiển thị dòng lệch / thiếu dữ liệu</label>
+  </div>
+
+  <div id="table-container"></div>
+
+  <div class="export-bar">
+    <button class="btn-export" id="btn-export">Xuất báo cáo lệch (.csv)</button>
+  </div>
+</div>
+
+</div>
+<footer>Tác giả: Nguyễn Tấn Hữu</footer>
+
+<script>
+/* ====================== TIỆN ÍCH CHUNG ====================== */
+function boDau(s){
+  if(s===undefined||s===null) return '';
+  return s.toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
+}
+function soNum(v){
+  if(v===undefined||v===null||v==='') return null;
+  if(typeof v==='number') return v;
+  var s=v.toString().replace(/,/g,'.').trim();
+  var n=parseFloat(s);
+  return isNaN(n)?null:n;
+}
+function fmt(v){
+  if(v===null||v===undefined) return '—';
+  if(Math.abs(v-Math.round(v))<0.001) return Math.round(v).toString();
+  return v.toFixed(1);
+}
+function tenKhop(a,b){
+  return boDau(a)===boDau(b);
+}
+
+async function readWorkbook(file){
+  const buf = await file.arrayBuffer();
+  return XLSX.read(buf, {type:'array', cellDates:false});
+}
+function sheetToMatrix(ws){
+  return XLSX.utils.sheet_to_json(ws, {header:1, defval:null, raw:true});
+}
+
+/* ====================== DÒ HEADER FILE GỐC (FILE 3) ======================
+   Chiến lược: quét toàn bộ vùng header (dòng 0-14) tìm ô có text khớp pattern.
+   Không hard-code chỉ số cột tuyệt đối -> chịu được xê dịch cấu trúc nhỏ.
+*/
+function timCotTheoTen(matrix, maxHeaderRow, patterns){
+  // patterns: array of {key, test(strLower)} -> trả về object key->colIndex
+  var found = {};
+  for(var r=0;r<Math.min(maxHeaderRow, matrix.length);r++){
+    var row = matrix[r];
+    if(!row) continue;
+    for(var c=0;c<row.length;c++){
+      var v = row[c];
+      if(v===null||v===undefined) continue;
+      var sv = boDau(v.toString());
+      patterns.forEach(function(p){
+        if(found[p.key]!==undefined) return;
+        if(p.test(sv)) found[p.key]=c;
+      });
+    }
+  }
+  return found;
+}
+
+function parseSheetGoc(matrix, hocKy){
+  // hocKy: 'HKI' hoac 'HKII'
+  var patterns = [
+    {key:'ten', test:function(s){return s==='ho va ten';}},
+    {key:'ts_giang', test:function(s){return s==='ts tiet';}},
+    {key:'cn_so_tiet', test:function(s){return false;}}, // xử lý riêng (Chủ nhiệm group)
+    {key:'kn_so_tiet', test:function(s){return false;}},
+    {key:'ghi_chu', test:function(s){return s.indexOf('ghi chu')===0 && s.indexOf('day thay')>=0;}},
+    {key:'tong_hk', test:function(s){return s.indexOf('t.so tiet thuc hien trong hk')===0;}},
+  ];
+  var found = timCotTheoTen(matrix, 16, patterns);
+
+  // Cột "Chủ nhiệm" (group header) -> cột "Số tiết" liền sau cột "Lớp" trong group đó
+  // Cột "Kiêm nhiệm, khác" (group header) -> cột "Số tiết" liền sau cột "Chức danh"
+  var colChuNhiem=null, colKiemNhiem=null, colCoiGK=null, colCoiCK=null;
+  for(var r=0;r<16 && r<matrix.length;r++){
+    var row=matrix[r];
+    if(!row) continue;
+    for(var c=0;c<row.length;c++){
+      var v=row[c];
+      if(v===null||v===undefined) continue;
+      var sv=boDau(v.toString());
+      if(sv==='chu nhiem' && colChuNhiem===null){
+        // số tiết của Chủ nhiệm: tìm cột 'so tiet' gần nhất bên phải trong cùng group (thường +1)
+        colChuNhiem = c+1;
+      }
+      if(sv.indexOf('kiem nhiem')===0 && colKiemNhiem===null){
+        colKiemNhiem = c+1;
+      }
+      if(sv.indexOf('so tiet coi ktgk')===0 || sv.indexOf('so tiet\ncoi kt gk')===0 || (sv.indexOf('coi kt')>=0 && sv.indexOf('gk')>=0 && sv.indexOf('so tiet')>=0)){
+        colCoiGK = c;
+      }
+      if(sv.indexOf('so tiet coi ktck')===0 || (sv.indexOf('coi kt')>=0 && sv.indexOf('ck')>=0 && sv.indexOf('so tiet')>=0)){
+        colCoiCK = c;
+      }
+    }
+  }
+
+  if(found.ten===undefined || found.tong_hk===undefined){
+    throw new Error('Không xác định được cấu trúc cột "Họ và tên" hoặc "Tổng số tiết HK" trong sheet '+hocKy+' của file chuẩn.');
+  }
+
+  var colTen = found.ten;
+  var colGhiChu = found.ghi_chu; // cột tổ nằm ngay sau cột Ghi chú (Dạy thay)
+  var colTo = (colGhiChu!==undefined) ? colGhiChu+1 : null;
+
+  // Tìm dòng bắt đầu dữ liệu: dòng đầu tiên sau header có giá trị hợp lệ ở colTen
+  // và là tên người (không phải tiêu đề nhóm môn / không null)
+  var dataRows = [];
+  for(var i=0;i<matrix.length;i++){
+    var row = matrix[i];
+    if(!row) continue;
+    var ten = row[colTen];
+    if(ten===null||ten===undefined) continue;
+    var tenStr = ten.toString().trim();
+    if(tenStr==='' || tenStr==='Họ và tên') continue;
+    // bỏ các dòng tiêu đề nhóm môn dạng "Môn ABC" (không có số TT số ở cột 0 dạng số)
+    var stt = row[0];
+    var isNumberStt = (typeof stt==='number');
+    if(!isNumberStt) continue; // dòng người luôn có STT số
+    var to = (colTo!==null) ? row[colTo] : null;
+    dataRows.push({
+      ten: tenStr,
+      to: (to!==null&&to!==undefined)? to.toString().trim() : '',
+      giang: soNum(row[found.ts_giang]),
+      chuNhiem: colChuNhiem!==null? soNum(row[colChuNhiem]) : null,
+      kiemNhiem: colKiemNhiem!==null? soNum(row[colKiemNhiem]) : null,
+      coiGK: colCoiGK!==null? soNum(row[colCoiGK]) : null,
+      coiCK: colCoiCK!==null? soNum(row[colCoiCK]) : null,
+      tongHK: soNum(row[found.tong_hk]),
+    });
+  }
+  return {rows:dataRows, dsTo: Array.from(new Set(dataRows.map(function(r){return r.to;}).filter(Boolean)))};
+}
+
+/* ====================== DÒ FILE TỔNG HỢP TỔ (FILE 2) ====================== */
+function parseSheetTongHopTo(matrix){
+  var patterns = [
+    {key:'ten', test:function(s){return s==='ho va ten';}},
+    {key:'giang', test:function(s){return s==='so tiet giang day';}},
+    {key:'coi', test:function(s){return s.indexOf('coi kiem tra')>=0;}},
+    {key:'tong_dk', test:function(s){return s.indexOf('tong so tiet day')>=0 && s.indexOf('kiem nhiem')>=0;}},
+    {key:'chu_nhiem', test:function(s){return s==='chu nhiem';}},
+    {key:'nhom_kiemnhiem', test:function(s){return s==='so tiet kiem nhiem';}}, // header nhóm cấp 1
+  ];
+  var found = {};
+  var congCols = [];
+  for(var r=0;r<14 && r<matrix.length;r++){
+    var row=matrix[r];
+    if(!row) continue;
+    for(var c=0;c<row.length;c++){
+      var v=row[c];
+      if(v===null||v===undefined) continue;
+      var sv=boDau(v.toString());
+      patterns.forEach(function(p){
+        if(found[p.key]!==undefined) return;
+        if(p.test(sv)) found[p.key]=c;
+      });
+      if(sv==='cong') congCols.push(c);
+    }
+  }
+  // cột "Cộng" của nhóm phụ (toàn bộ kiêm nhiệm+CN+coi) = cột Cộng nằm SAU cột "coi kiem tra"
+  var colCongPhu = null;
+  if(found.coi!==undefined){
+    congCols.forEach(function(cc){ if(cc>found.coi && colCongPhu===null) colCongPhu=cc; });
+  }
+  if(colCongPhu===null && congCols.length) colCongPhu = congCols[congCols.length-1];
+
+  if(found.ten===undefined || found.tong_dk===undefined){
+    throw new Error('Không xác định được cấu trúc cột trong file tổng hợp tổ.');
+  }
+
+  // Vùng cột "Kiêm nhiệm thật" = từ (chu_nhiem+1) đến (coi-1), tức TT/TP, TKHĐ-TTND, Khác, BD HSG, Phong trào, Tập sự, Con nhỏ
+  var kiemNhiemColStart = found.chu_nhiem!==undefined ? found.chu_nhiem+1 : null;
+  var kiemNhiemColEnd = found.coi!==undefined ? found.coi-1 : null;
+
+  var dataRows = [];
+  for(var i=0;i<matrix.length;i++){
+    var row=matrix[i];
+    if(!row) continue;
+    var ten = row[found.ten];
+    if(ten===null||ten===undefined) continue;
+    if(typeof ten==='number') continue; // dòng số thứ tự mẫu (1)(2)(3)... không phải tên người
+    var tenStr = ten.toString().trim();
+    if(tenStr==='' || tenStr==='Họ và tên') continue;
+    var lower = boDau(tenStr);
+    if(lower.indexOf('duyet')>=0 || lower.indexOf('to truong')>=0 || lower.indexOf('hieu truong')>=0 || lower.indexOf('cong')===0) continue;
+    var stt = row[0];
+    if(typeof stt!=='number') continue; // dòng người có STT số
+
+    var tongKiemNhiemThat = null;
+    if(kiemNhiemColStart!==null && kiemNhiemColEnd!==null && kiemNhiemColEnd>=kiemNhiemColStart){
+      var tong = null;
+      for(var cc=kiemNhiemColStart; cc<=kiemNhiemColEnd; cc++){
+        var n = soNum(row[cc]);
+        if(n!==null){ tong = (tong||0) + n; }
+      }
+      tongKiemNhiemThat = tong;
+    }
+
+    dataRows.push({
+      ten: tenStr,
+      giang: soNum(row[found.giang]),
+      chuNhiem: found.chu_nhiem!==undefined? soNum(row[found.chu_nhiem]) : null,
+      kiemNhiem: tongKiemNhiemThat,
+      coi: found.coi!==undefined? soNum(row[found.coi]) : null,
+      congPhu: colCongPhu!==null? soNum(row[colCongPhu]) : null,
+      tongDK: soNum(row[found.tong_dk]),
+    });
+  }
+  return dataRows;
+}
+
+/* ====================== DÒ PHIẾU KÊ CÁ NHÂN (FILE 1) ====================== */
+function parsePhieuCaNhan(matrix){
+  var ten=null, giang=null, chuNhiem=null, coiKT=null, kiemNhiem=null, tongThucDay=null, soGioChuan=null;
+  var docMuc1 = false; // cờ đánh dấu đang trong vùng dòng con của mục 1
+  for(var r=0;r<matrix.length;r++){
+    var row=matrix[r];
+    if(!row) continue;
+
+    // Khi đang tích lũy mục 1: xử lý TRƯỚC khi check label null
+    // Vì dòng con có thể có col0=null (nhãn ở cột khác, ví dụ: "GDĐP Sử: 8A1..." ở cột 1)
+    if(docMuc1){
+      var label0 = row[0];
+      var sv0 = (label0!==null&&label0!==undefined) ? boDau(label0.toString()) : '';
+      // Gặp mục tiếp theo → thoát
+      // Dừng khi gặp mục tiếp theo: bắt buộc có dấu chấm sau số (ví dụ "2.", "10.")
+      // Tránh nhầm tên môn dạng "10 lớp Sử", "1,5 tiết/tuần"...
+      if(sv0.match(/^[2-9]\s*\./) || sv0.match(/^1[0-9]\s*\./) ){
+        docMuc1 = false;
+        // fall through để xử lý mục tương ứng bên dưới
+      } else {
+        // Cộng số tiết: ưu tiên soNumCotTiet (số trước chữ "tiết")
+        // Fallback: lấy trực tiếp cột 9 (cột kết quả tiết) nếu không tìm được pattern "tiết"
+        // Dùng cho dòng ghi chú kiểu "Bỏ lớp 6A1: 3 tuần..." không có chữ "tiết" cuối dòng
+        var n = soNumCotTiet(row);
+        if(n===null) n = soNum(row[9]); // fallback cột 9
+        if(n!==null){ giang = (giang||0) + n; }
+        continue;
+      }
+    }
+
+    var label = row[0];
+    if(label===null||label===undefined) continue;
+    var labelStr = label.toString();
+    var sv = boDau(labelStr);
+
+    // Họ tên giáo viên: tên nằm CÙNG ô, sau dấu hai chấm
+    if(sv.indexOf('ho ten giao vien')>=0){
+      var idx = labelStr.indexOf(':');
+      if(idx>=0){
+        var tenRaw = labelStr.substring(idx+1).trim();
+        if(tenRaw) ten = tenRaw;
+      }
+      continue;
+    }
+    // II. Tổng số giờ tiêu chuẩn
+    if(sv.indexOf('tong so gio tieu chuan')>=0){
+      soGioChuan = soNum(lastNumberInRow(row));
+      continue;
+    }
+
+    // 1. Tổng số giờ được phân công dạy
+    // - Nếu dòng header MỤC 1 có số luôn (ví dụ phiếu GDTC: "1.Tổng số giờ...288 tiết")
+    //   → lấy ngay.
+    // - Nếu không có số (phiếu đa môn như Công nghệ: dòng header NaN, số nằm ở dòng con)
+    //   → bật cờ docMuc1 để tích lũy từ các dòng tiếp theo.
+    if(sv.match(/^1\s*\.\s*tong so gio duoc phan cong day/)){
+      giang = null; docMuc1 = true;
+      var n1 = soNumCotTiet(row);
+      if(n1===null) n1 = soNum(row[9]); // fallback cột 9
+      if(n1!==null){ giang = (giang||0) + n1; }
+      continue;
+    }
+    // 3. Chủ nhiệm
+    if(sv.match(/^3\s*\.\s*chu nhiem/)){
+      chuNhiem = soNum(lastNumberInRow(row));
+      continue;
+    }
+    // 4. Coi KT
+    if(sv.match(/^4\s*\.\s*coi kt/)){
+      coiKT = soNum(lastNumberInRow(row));
+      continue;
+    }
+    // 10. Kiêm nhiệm
+    if(sv.match(/^10\s*\.?\s*kiem nhiem/) || sv.match(/^10\s+kiem nhiem/)){
+      kiemNhiem = soNum(lastNumberInRow(row));
+      continue;
+    }
+    // 11. Tổng số giờ thực dạy và kiêm nhiệm
+    if(sv.match(/^11\s*\.\s*tong so gio thuc day/)){
+      tongThucDay = soNum(lastNumberInRow(row));
+      continue;
+    }
+  }
+  return {ten:ten, giang:giang, chuNhiem:chuNhiem, coiKT:coiKT, kiemNhiem:kiemNhiem, tongThucDay:tongThucDay, soGioChuan:soGioChuan};
+}
+function lastNumberInRow(row){
+  for(var i=row.length-1;i>=0;i--){
+    var v=row[i];
+    if(v===null||v===undefined||v==='') continue;
+    var n=soNum(v);
+    if(n!==null) return n;
+  }
+  return null;
+}
+// Lấy số tiết kết quả: số ngay trước ô có chứa chữ "tiết" (ở phần cuối dòng)
+// Mẫu phiếu: ... [so_tiet] "tiết" → cột "tiết" là cột cuối có text "tiết", cột tiền nhiệm là số cần lấy
+function soNumCotTiet(row){
+  for(var i=row.length-1;i>=1;i--){
+    var v=row[i];
+    if(v===null||v===undefined) continue;
+    if(boDau(v.toString()).indexOf('tiet')===0){
+      // ô này là "tiết" → ô bên trái là số kết quả
+      var n = soNum(row[i-1]);
+      return n;
+    }
+  }
+  return null;
+}
+
+/* ====================== STATE ====================== */
+var state = {
+  fileGoc:null, wbGoc:null,
+  fileTo:null, wbTo:null,
+  filesCN:[], wbCN:[],
+  ketQua:null,
+  tabHienTai:'HKI'
+};
+
+/* ====================== UPLOAD HANDLERS ====================== */
+document.getElementById('file-goc').addEventListener('change', async function(e){
+  var f = e.target.files[0];
+  if(!f) return;
+  setStatus('Đang đọc file chuẩn...');
+  try{
+    var wb = await readWorkbook(f);
+    state.fileGoc = f; state.wbGoc = wb;
+    document.getElementById('box-goc').classList.add('ok');
+    document.getElementById('list-goc').innerHTML = '<div>'+f.name+'</div>';
+    napDanhSachTo(wb);
+    setStatus('Đã nạp file chuẩn: '+f.name);
+  }catch(err){ setStatus('Lỗi đọc file chuẩn: '+err.message, true); }
+  capNhatNutChay();
+});
+
+document.getElementById('file-to').addEventListener('change', async function(e){
+  var f = e.target.files[0];
+  if(!f) return;
+  setStatus('Đang đọc file tổng hợp tổ...');
+  try{
+    var wb = await readWorkbook(f);
+    state.fileTo = f; state.wbTo = wb;
+    document.getElementById('box-to').classList.add('ok');
+    document.getElementById('list-to').innerHTML = '<div>'+f.name+'</div>';
+    setStatus('Đã nạp file tổng hợp tổ: '+f.name);
+  }catch(err){ setStatus('Lỗi đọc file tổng hợp tổ: '+err.message, true); }
+  capNhatNutChay();
+});
+
+document.getElementById('file-canhan').addEventListener('change', async function(e){
+  var files = Array.from(e.target.files);
+  if(!files.length) return;
+  setStatus('Đang đọc '+files.length+' phiếu kê cá nhân...');
+  try{
+    for(var i=0;i<files.length;i++){
+      var wb = await readWorkbook(files[i]);
+      state.filesCN.push(files[i]);
+      state.wbCN.push(wb);
+    }
+    document.getElementById('box-canhan').classList.add('ok');
+    renderListCN();
+    setStatus('Đã nạp '+state.filesCN.length+' phiếu kê cá nhân.');
+  }catch(err){ setStatus('Lỗi đọc phiếu kê cá nhân: '+err.message, true); }
+  capNhatNutChay();
+  e.target.value = '';
+});
+
+function renderListCN(){
+  var html = state.filesCN.map(function(f,idx){
+    return '<div>'+f.name+'<button onclick="xoaFileCN('+idx+')">✕</button></div>';
+  }).join('');
+  document.getElementById('list-canhan').innerHTML = html;
+}
+function xoaFileCN(idx){
+  state.filesCN.splice(idx,1);
+  state.wbCN.splice(idx,1);
+  renderListCN();
+  capNhatNutChay();
+  if(state.filesCN.length===0) document.getElementById('box-canhan').classList.remove('ok');
+}
+
+function napDanhSachTo(wb){
+  var sheetNames = wb.SheetNames;
+  var sheetHKI = timSheet(sheetNames, ['hki']);
+  if(!sheetHKI){ setStatus('Không tìm thấy sheet HKI trong file chuẩn.', true); return; }
+  var matrix = sheetToMatrix(wb.Sheets[sheetHKI]);
+  var parsed;
+  try{ parsed = parseSheetGoc(matrix, 'HKI'); }
+  catch(err){ setStatus(err.message, true); return; }
+  var sel = document.getElementById('sel-to');
+  sel.innerHTML = '';
+  var defaultIdx = 0;
+  parsed.dsTo.forEach(function(to,idx){
+    var opt = document.createElement('option');
+    opt.value = to; opt.textContent = to;
+    if(boDau(to)==='gdtc') defaultIdx = idx;
+    sel.appendChild(opt);
+  });
+  sel.selectedIndex = defaultIdx;
+}
+
+function timSheet(names, keywords){
+  for(var i=0;i<names.length;i++){
+    var n = boDau(names[i]);
+    for(var k=0;k<keywords.length;k++){
+      if(n.indexOf(keywords[k])>=0) return names[i];
+    }
+  }
+  return null;
+}
+
+function setStatus(msg, isErr){
+  var el = document.getElementById('status-line');
+  el.textContent = msg;
+  el.className = 'status-line'+(isErr?' err':'');
+}
+function capNhatNutChay(){
+  document.getElementById('btn-run').disabled = !(state.wbGoc && state.wbTo);
+}
+
+/* ====================== ĐỐI CHIẾU ====================== */
+document.getElementById('btn-run').addEventListener('click', function(){
+  try{
+    runDoiChieu();
+  }catch(err){
+    setStatus('Lỗi xử lý: '+err.message, true);
+  }
+});
+
+function runDoiChieu(){
+  var toChon = document.getElementById('sel-to').value;
+  setStatus('Đang đối chiếu cho tổ "'+toChon+'"...');
+
+  var sheetHKI_goc = timSheet(state.wbGoc.SheetNames, ['hki']);
+  var sheetHKII_goc = timSheet(state.wbGoc.SheetNames, ['hkii','hk2','ts10']);
+  if(!sheetHKI_goc || !sheetHKII_goc) throw new Error('Không tìm đủ 2 sheet HKI/HKII trong file chuẩn.');
+
+  var matHKI = sheetToMatrix(state.wbGoc.Sheets[sheetHKI_goc]);
+  var matHKII = sheetToMatrix(state.wbGoc.Sheets[sheetHKII_goc]);
+
+  var gocHKI = parseSheetGoc(matHKI, 'HKI');
+  var gocHKII = parseSheetGoc(matHKII, 'HKII');
+
+  var gvHKI = gocHKI.rows.filter(function(r){return boDau(r.to)===boDau(toChon);});
+  if(gvHKI.length===0) throw new Error('Không tìm thấy giáo viên nào thuộc tổ "'+toChon+'" trong file chuẩn.');
+
+  // Filter HKII theo TÊN GV từ danh sách HKI (không theo tên tổ)
+  // Vì file chuẩn dùng tên tổ khác nhau giữa 2 sheet: HKI="NV-CD", HKII="Ngữ văn-CD", HKI="TA", HKII="Tiếng Anh"...
+  var tenGvHKI = gvHKI.map(function(r){return boDau(r.ten);});
+  var gvHKII = gocHKII.rows.filter(function(r){return tenGvHKI.indexOf(boDau(r.ten))>=0;});
+
+  var sheetHKI_to = timSheet(state.wbTo.SheetNames, ['hki']);
+  var sheetHKII_to = timSheet(state.wbTo.SheetNames, ['hkii','hk2']);
+  var dsTo_HKI = sheetHKI_to ? parseSheetTongHopTo(sheetToMatrix(state.wbTo.Sheets[sheetHKI_to])) : [];
+  var dsTo_HKII = sheetHKII_to ? parseSheetTongHopTo(sheetToMatrix(state.wbTo.Sheets[sheetHKII_to])) : [];
+
+  var phieuCN = state.wbCN.map(function(wb,idx){
+    var sn = wb.SheetNames;
+    var sHK1 = timSheet(sn, ['hk1','hki']);
+    var sHK2 = timSheet(sn, ['hk2','hkii']);
+    var p1 = sHK1 ? parsePhieuCaNhan(sheetToMatrix(wb.Sheets[sHK1])) : null;
+    var p2 = sHK2 ? parsePhieuCaNhan(sheetToMatrix(wb.Sheets[sHK2])) : null;
+    return {fileName: state.filesCN[idx].name, hk1:p1, hk2:p2};
+  });
+
+  var ketQuaHKI = doiChieuHocKy(gvHKI, dsTo_HKI, phieuCN, 'hk1', 'HKI');
+  var ketQuaHKII = doiChieuHocKy(gvHKII, dsTo_HKII, phieuCN, 'hk2', 'HKII');
+
+  state.ketQua = {HKI: ketQuaHKI, HKII: ketQuaHKII};
+  state.tabHienTai = 'HKI';
+  renderKetQua();
+  setStatus('Hoàn tất đối chiếu tổ "'+toChon+'". Tổng '+gvHKI.length+' giáo viên.');
+}
+
+function doiChieuHocKy(gvListGoc, dsTo, phieuCN, phieuKey, tenHK){
+  var dong = [];
+  var coFilesCN = phieuCN.length > 0; // có upload file cá nhân không
+  gvListGoc.forEach(function(gv){
+    var matchTo = dsTo.find(function(x){return tenKhop(x.ten, gv.ten);});
+    var matchCN = phieuCN.find(function(p){
+      var phieu = p[phieuKey];
+      return phieu && phieu.ten && tenKhop(phieu.ten, gv.ten);
+    });
+
+    // Bỏ qua GV không có trong CẢ HAI nguồn: file tổng hợp tổ VÀ phiếu cá nhân
+    // (trường hợp GV có trong file chuẩn nhưng tổ chưa lập hồ sơ thừa giờ)
+    // Nếu chưa upload phiếu cá nhân thì chỉ cần có trong file tổng hợp tổ là đủ
+    if(!matchTo && (coFilesCN ? !matchCN : true)){
+      return; // bỏ qua GV này
+    }
+
+    var phieu = matchCN ? matchCN[phieuKey] : null;
+    var coiTongGoc = (gv.coiGK||0) + (gv.coiCK||0);
+    var coiTongGocNull = (gv.coiGK===null && gv.coiCK===null) ? null : coiTongGoc;
+
+    dong.push({
+      ten: gv.ten, muc: 'Tiết giảng dạy', goc: gv.giang,
+      tonghop: matchTo? matchTo.giang : undefined,
+      canhan: phieu? phieu.giang : undefined,
+      coTo: !!matchTo, coCN: !!matchCN, coFilesCN: coFilesCN
+    });
+    dong.push({
+      ten: gv.ten, muc: 'Chủ nhiệm', goc: gv.chuNhiem,
+      tonghop: matchTo? matchTo.chuNhiem : undefined,
+      canhan: phieu? phieu.chuNhiem : undefined,
+      coTo: !!matchTo, coCN: !!matchCN, coFilesCN: coFilesCN
+    });
+    dong.push({
+      ten: gv.ten, muc: 'Kiêm nhiệm', goc: gv.kiemNhiem,
+      tonghop: matchTo? matchTo.kiemNhiem : undefined,
+      canhan: phieu? phieu.kiemNhiem : undefined,
+      coTo: !!matchTo, coCN: !!matchCN, coFilesCN: coFilesCN
+    });
+    dong.push({
+      ten: gv.ten, muc: 'Coi thi (GK+CK)', goc: coiTongGocNull,
+      tonghop: matchTo? matchTo.coi : undefined,
+      canhan: phieu? phieu.coiKT : undefined,
+      coTo: !!matchTo, coCN: !!matchCN, coFilesCN: coFilesCN
+    });
+    dong.push({
+      ten: gv.ten, muc: 'TỔNG SỐ TIẾT '+tenHK, goc: gv.tongHK,
+      tonghop: matchTo? matchTo.tongDK : undefined,
+      canhan: phieu? phieu.tongThucDay : undefined,
+      coTo: !!matchTo, coCN: !!matchCN, coFilesCN: coFilesCN,
+      laTong: true
+    });
+  });
+  return dong;
+}
+
+/* ====================== RENDER KẾT QUẢ ====================== */
+function chuanHoaKhong(v){
+  // Coi "không có dữ liệu" (null) và "có dữ liệu nhưng = 0" là cùng một ý nghĩa nghiệp vụ
+  // (ví dụ: GV không kiêm nhiệm -> file gốc để trống, phiếu cá nhân ghi 0)
+  return (v===null||v===undefined) ? 0 : v;
+}
+function trangThai(goc, gtri){
+  if(gtri===undefined) return (goc===null||goc===undefined) ? 'na' : 'miss';
+  var g = chuanHoaKhong(goc);
+  var t = chuanHoaKhong(gtri);
+  return Math.abs(g-t)<0.05 ? 'ok' : 'bad';
+}
+
+function renderKetQua(){
+  document.getElementById('panel-result').style.display='block';
+  renderTabBar();
+  renderSummary();
+  renderTable();
+}
+
+function renderTabBar(){
+  var tb = document.getElementById('tab-bar');
+  tb.innerHTML='';
+  ['HKI','HKII'].forEach(function(k){
+    var btn = document.createElement('button');
+    btn.className = 'tab-btn'+(state.tabHienTai===k?' active':'');
+    btn.textContent = k==='HKI'?'Học kỳ I':'Học kỳ II';
+    btn.onclick = function(){ state.tabHienTai=k; renderKetQua(); };
+    tb.appendChild(btn);
+  });
+}
+
+function tinhThongKe(dong){
+  var khop=0, lech=0, thieu=0, tong=0;
+  dong.forEach(function(d){
+    [['tonghop',d.tonghop],['canhan',d.canhan]].forEach(function(pair){
+      if(pair[1]===undefined) return; // không có nguồn để so (không tính)
+      tong++;
+      var tt = trangThai(d.goc, pair[1]);
+      if(tt==='ok') khop++; else if(tt==='bad') lech++; else thieu++;
+    });
+  });
+  return {khop:khop, lech:lech, thieu:thieu, tong:tong};
+}
+
+function renderSummary(){
+  var dong = state.ketQua[state.tabHienTai];
+  var s = tinhThongKe(dong);
+  var grid = document.getElementById('summary-grid');
+  grid.innerHTML =
+    '<div class="sum-card tong"><div class="num">'+s.tong+'</div><div class="lbl">Lượt đối chiếu</div></div>'+
+    '<div class="sum-card khop"><div class="num">'+s.khop+'</div><div class="lbl">Khớp số liệu</div></div>'+
+    '<div class="sum-card lech"><div class="num">'+s.lech+'</div><div class="lbl">Lệch số liệu</div></div>'+
+    '<div class="sum-card thieu"><div class="num">'+s.thieu+'</div><div class="lbl">Thiếu dữ liệu</div></div>';
+}
+
+function renderTable(){
+  var dong = state.ketQua[state.tabHienTai];
+  var onlyLech = document.getElementById('chk-only-lech').checked;
+
+  var rowsHtml = dong.map(function(d){
+    var ttTo = trangThai(d.goc, d.tonghop);
+    var ttCN = trangThai(d.goc, d.canhan);
+    var rowClass = '';
+    if(ttTo==='bad'||ttCN==='bad') rowClass='row-lech';
+    else if(ttTo==='miss'||ttCN==='miss') rowClass='row-thieu';
+
+    if(onlyLech && rowClass==='') return '';
+
+    return '<tr class="'+rowClass+'">'+
+      '<td class="ten">'+esc(d.ten)+'</td>'+
+      '<td class="tieuchi">'+esc(d.muc)+(d.ghiChu?'<br><small style="color:#8a96a8;">'+esc(d.ghiChu)+'</small>':'')+'</td>'+
+      '<td>'+fmt(d.goc)+'</td>'+
+      tdSoSanh(d.goc, d.tonghop, d.coTo, true, 'to')+
+      tdSoSanh(d.goc, d.canhan, d.coCN, d.coFilesCN, 'cn')+
+      '</tr>';
+  }).join('');
+
+  var html = '<table><thead><tr>'+
+    '<th>Giáo viên</th><th>Tiêu chí</th><th>File chuẩn</th>'+
+    '<th>File tổng hợp tổ</th><th>Phiếu kê cá nhân</th>'+
+    '</tr></thead><tbody>'+
+    (rowsHtml.trim()? rowsHtml : '<tr><td colspan="5" class="empty-note">Không có dòng lệch nào trong học kỳ này.</td></tr>')+
+    '</tbody></table>';
+
+  document.getElementById('table-container').innerHTML = html;
+}
+
+function tdSoSanh(goc, gtri, coNguon, coFiles, loaiCot){
+  // coNguon: đã tìm thấy GV trong file / coFiles: có upload file chưa
+  if(!coFiles && loaiCot==='cn'){
+    // Không upload phiếu cá nhân → ô trống gọn, không cần badge vàng gây nhiễu
+    return '<td style="color:#b0bec5;font-size:12px;">Chưa upload</td>';
+  }
+  if(!coNguon){
+    if(loaiCot==='cn'){
+      return '<td><span class="badge miss">Không tìm thấy GV</span></td>';
+    }
+    return '<td><span class="badge miss">Không có trong file</span></td>';
+  }
+  var tt = trangThai(goc, gtri);
+  if(tt==='ok'){
+    return '<td>'+fmt(gtri)+' <span class="badge ok">✓ Khớp</span></td>';
+  }
+  if(tt==='miss'){
+    return '<td>'+fmt(gtri)+' <span class="badge miss">Thiếu để so</span></td>';
+  }
+  var lech = (gtri - goc);
+  return '<td><span class="diff-val bad">'+fmt(gtri)+'</span> <span class="badge bad">✗ Lệch '+(lech>0?'+':'')+fmt(lech)+'</span></td>';
+}
+
+function esc(s){
+  if(s===undefined||s===null) return '';
+  return s.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+document.getElementById('chk-only-lech').addEventListener('change', renderTable);
+
+/* ====================== XUẤT BÁO CÁO CSV ====================== */
+document.getElementById('btn-export').addEventListener('click', function(){
+  if(!state.ketQua){ return; }
+  var lines = [['Học kỳ','Giáo viên','Tiêu chí','File chuẩn','File tổng hợp tổ','Trạng thái tổ','Phiếu cá nhân','Trạng thái cá nhân'].join(',')];
+  ['HKI','HKII'].forEach(function(hk){
+    state.ketQua[hk].forEach(function(d){
+      var ttTo = d.coTo? trangThai(d.goc,d.tonghop) : 'na';
+      var ttCN = d.coCN? trangThai(d.goc,d.canhan) : 'na';
+      if(ttTo==='ok' && ttCN==='ok') return; // chỉ xuất dòng có vấn đề
+      lines.push([
+        hk, csvSafe(d.ten), csvSafe(d.muc), fmt(d.goc),
+        d.coTo? fmt(d.tonghop):'—', dichTT(ttTo),
+        d.coCN? fmt(d.canhan):'—', dichTT(ttCN)
+      ].join(','));
+    });
+  });
+  var blob = new Blob(['\uFEFF'+lines.join('\n')], {type:'text/csv;charset=utf-8;'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'bao_cao_lech_ho_so.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+function dichTT(tt){
+  return tt==='ok'?'Khớp':tt==='bad'?'Lệch':tt==='miss'?'Thiếu dữ liệu':'Không có';
+}
+function csvSafe(s){
+  s = (s===undefined||s===null)?'':s.toString();
+  if(s.indexOf(',')>=0 || s.indexOf('"')>=0){
+    s = '"'+s.replace(/"/g,'""')+'"';
+  }
+  return s;
+}
+</script>
+</body>
+</html>
